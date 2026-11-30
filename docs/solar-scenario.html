@@ -183,7 +183,7 @@ table.t{font-size:19px} .t td,.t th{padding:8px 12px}
     <h1>태양광 확대 시<br><span class="b">SMP 전망</span></h1>
     <div class="sub">2030년 SMP를 어떻게 추정했는지 한 단계씩 따라가기</div>
     <div class="pills"><span>기준: 올해 1.1~11.29 실적 7,992시간</span><span>2030년까지 · 시나리오 4개</span></div>
-    <div class="note" style="margin-top:16px">자동 작성 2026-11-30 16:50</div>
+    <div class="note" style="margin-top:16px">자동 작성 2026-11-30 16:52</div>
   </div>
   <div class="rt">
     <svg viewBox="0 0 560 520" aria-label="태양광 설비 증가와 SMP 일러스트">
@@ -358,7 +358,7 @@ table.t{font-size:19px} .t td,.t th{padding:8px 12px}
         <div class="sh"><span>연평균 SMP: 실적과 시나리오</span><small>원/kWh</small></div>
         <div class="cv"><canvas id="cRes" role="img" aria-label="2022~2025 연평균 SMP 실적과 2026~2030 시나리오 4개"></canvas></div>
       </div></div>
-      <div class="card" style="width:520px"><div class="cb">
+      <div class="card" style="width:470px"><div class="cb">
         <div class="sh"><span>2030년 시나리오별 결과</span></div>
         <table class="t calc"><thead><tr><th>시나리오</th><th class="r">연평균</th><th class="r">낮 10~17시</th><th class="r">출력제어</th></tr></thead><tbody><tr><td class="rh">Upside·추세</td><td class="r"><b>113.7</b></td><td class="r">104.6</td><td class="r">3.56TWh<span class="s">태양광의 4.4%</span></td></tr><tr><td class="rh">Base·추세</td><td class="r"><b>115.4</b></td><td class="r">108.7</td><td class="r">1.27TWh<span class="s">태양광의 1.9%</span></td></tr><tr><td class="rh">Upside·전기본</td><td class="r"><b>120.6</b></td><td class="r">110.8</td><td class="r">1.83TWh<span class="s">태양광의 2.3%</span></td></tr><tr><td class="rh">Base·전기본</td><td class="r"><b>122.4</b></td><td class="r">115.7</td><td class="r">0.46TWh<span class="s">태양광의 0.7%</span></td></tr></tbody></table>
         <div class="bx" style="margin-top:auto">추세 수요면 태양광 효과로 SMP 하락, 전기본 수요면 수요 증가 효과가 더 커서 상승 · 31.3GW 밑으로 남는 전기는 출력제어</div>
@@ -457,7 +457,7 @@ const ax=(o={})=>Object.assign({grid,border:{display:false},ticks:{font:big}},o)
 const tip={titleFont:{size:18},bodyFont:{size:18}};
 
 /* 원리: 순부하 구간별 SMP */
-mk('cBand',{type:'bar',data:{labels:D.nlb.map(b=>b[0]),datasets:[{label:'평균 SMP',data:D.nlb.map(b=>b[1]),backgroundColor:D.nlb.map((b,i)=>i<4?C.ci:C.slate),borderRadius:4}]},
+mk('cBand',{type:'bar',data:{labels:D.nlb.map(b=>b[0]),datasets:[{label:'평균 SMP',data:D.nlb.map(b=>b[1]),backgroundColor:C.ci,borderRadius:4}]},
  options:{layout:{padding:{top:26}},plugins:{legend:{display:false},vLabel:{on:true,size:16,fmt:v=>Math.round(v)},
   tooltip:Object.assign({callbacks:{title:c=>'순부하 '+c[0].label+'GW',label:c=>`평균 SMP ${f1(c.raw)}원 (${D.nlb[c.dataIndex][2]}시간)`}},tip)},
   scales:{x:{grid:noGrid,title:{display:true,text:'순부하 (GW)',font:big},ticks:{font:{size:16}}},y:ax({min:60,ticks:{font:big,stepSize:20}})}}});
@@ -500,8 +500,8 @@ mk('cBand',{type:'bar',data:{labels:D.nlb.map(b=>b[0]),datasets:[{label:'평균 
   for(let i=1;i<pts.length;i++)if(pts[i].y-pts[i-1].y<20)pts[i].y=pts[i-1].y+20;
   pts.forEach(p=>{ctx.fillStyle=p.c;ctx.fillText(p.t,p.x+10,p.y)});ctx.restore()}};
  mk('cRes',{type:'line',data:{labels:L.map(String),datasets:ds},
-  options:{layout:{padding:{right:200,top:10}},plugins:{legend:{display:false},vLabel:{on:true,only:[0],size:16,fmt:v=>f1(v)},tooltip:Object.assign({callbacks:{label:c=>c.raw==null?null:`${c.dataset.label} ${f1(c.raw)}원`}},tip)},
-   scales:{x:{grid:noGrid,ticks:{font:big}},y:ax({min:80,max:210,ticks:{font:big,stepSize:20}})}},plugins:[endL]})}
+  options:{layout:{padding:{right:175,top:24,left:6}},plugins:{legend:{display:false},vLabel:{on:true,only:[0],size:16,fmt:v=>f1(v)},tooltip:Object.assign({callbacks:{label:c=>c.raw==null?null:`${c.dataset.label} ${f1(c.raw)}원`}},tip)},
+   scales:{x:{grid:noGrid,ticks:{font:big}},y:ax({min:80,max:220,ticks:{font:big,stepSize:20}})}},plugins:[endL]})}
 
 /* 점검: 월별 재현 */
 {const M=Object.keys(D.rep);
