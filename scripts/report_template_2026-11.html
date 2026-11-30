@@ -398,11 +398,11 @@ section[data-sc] #scK .kpi .k2{font-size:32px} section[data-sc] #scK .kpi{paddin
   <div class="bd">
     <div class="row f1">
       <div class="card f1"><div class="cb">
-        <div class="sh"><span>{{sc2_h}} 실제 출력</span><small>GW</small></div>
-        <div class="cv"><canvas id="cMin" role="img" aria-label="순부하 최저 시간의 원전·석탄·LNG 출력"></canvas></div>
+        <div class="sh"><span>KPX 수급 출력제어일의 순부하 최저</span><small>GW</small></div>
+        <div class="cv"><canvas id="cMin" role="img" aria-label="KPX 전력수급 제약 출력제어일별 순부하 최저값과 중앙값"></canvas></div>
       </div></div>
-      <div class="card" style="width:700px"><div class="cb">
-        <table class="t mt"><thead><tr><th>원별</th><th class="r" style="white-space:nowrap">{{sc2_h}}</th><th class="r" style="white-space:nowrap">최저 30시간</th><th>운전 사유</th></tr></thead><tbody>{{sc2_rows}}</tbody></table>
+      <div class="card" style="width:560px"><div class="cb">
+        <table class="t mt"><thead><tr><th>원별</th><th class="r" style="white-space:nowrap">{{sc2_h}}</th><th>운전 사유</th></tr></thead><tbody>{{sc2_rows}}</tbody></table>
         <div class="bx r" style="margin-top:auto">{{sc2_box}}</div>
       </div></div>
     </div>
@@ -634,11 +634,12 @@ $('tGen').innerHTML=gt('all');$('tGenD').innerHTML=gt('day');
 const SC=D.scen, P=SC.res, Y0=SC.year, TG=SC.target, YR=Object.keys(P.lin_t).map(Number);
 const lastA=Math.max(...Object.keys(SC.end).map(Number));
 const capY=Object.keys(SC.lin_end).map(Number).sort((a,b)=>a-b);
-{const M=SC.minh,MR=SC.minr,F=[['원전','nuc',C.navy],['석탄','coal',C.slateD],['LNG','lng',C.ci]];
- mkS('cMin',{type:'bar',data:{labels:F.map(f=>f[0]),datasets:[{label:'평균',data:F.map(f=>M[f[1]]),backgroundColor:F.map(f=>f[2])}]},
-  options:{indexAxis:'y',layout:{padding:{right:70}},plugins:{legend:{display:false},vLabel:{on:true,size:20,fmt:v=>f1(v)+'GW'},
-   tooltip:{titleFont:{size:20},bodyFont:{size:20},callbacks:{label:c=>`${f1(c.raw)}GW (최저 30시간 범위 ${MR[F[c.dataIndex][1]].map(f1).join('~')}GW)`}}},
-   scales:{x:{min:0,max:20,grid,border:{display:false},ticks:{font:{size:20},stepSize:5}},y:{grid:noGrid,ticks:{color:C.ink,font:{size:20,weight:'700'}}}}}})}
+{const K=SC.kpx,DY=K.days,MED=K.med;
+ const medLn={id:'medLn',afterDatasetsDraw(ch){const {ctx,chartArea:a,scales:{y}}=ch,py=y.getPixelForValue(MED);ctx.save();ctx.strokeStyle=C.red||'#C8102E';ctx.lineWidth=2;ctx.setLineDash([6,4]);
+  ctx.beginPath();ctx.moveTo(a.left,py);ctx.lineTo(a.right,py);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle=C.red||'#C8102E';ctx.font='700 20px sans-serif';ctx.textAlign='right';ctx.fillText('중앙값 '+f1(MED)+'GW',a.right,py-8);ctx.restore()}};
+ mkS('cMin',{type:'bar',data:{labels:DY.map(x=>+x.d.slice(5,7)+'/'+ +x.d.slice(8)),datasets:[{label:'순부하 최저',data:DY.map(x=>x.nl),backgroundColor:C.slateD,borderRadius:4}]},
+  options:{plugins:{legend:{display:false},tooltip:{titleFont:{size:20},bodyFont:{size:20},callbacks:{label:c=>`${f1(c.raw)}GW (${DY[c.dataIndex].h}시)`}}},
+   scales:{y:{min:20,max:40,grid,border:{display:false},ticks:{font:{size:20},stepSize:5}},x:{grid:noGrid,ticks:{color:C.ink,font:{size:20},autoSkip:false,maxRotation:60,minRotation:60}}}},plugins:[medLn]})}
 const pick=g=>[...document.querySelectorAll(`#scOpt input[data-g="${g}"]:checked`)].map(x=>x.value);
 const picked=()=>{const d=pick('d'),c=pick('c');return c.flatMap(a=>d.map(b=>a+'_'+b))};
 const CN={lin:['Base',C.ci],cg:['Upside',C.slateD]}, DN2={t:'추세',p:'전기본'};

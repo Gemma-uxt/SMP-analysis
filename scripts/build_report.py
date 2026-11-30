@@ -18,8 +18,10 @@ TPL = Path("scripts/report_template.html")
 MINI_HTML = {}
 DGR = json.loads(Path("data/manual/demand_growth.json").read_text(encoding="utf-8"))
 SMPY = json.loads(Path("data/manual/smp_annual.json").read_text(encoding="utf-8"))
+KCUR = json.loads(Path("data/manual/curtail_kpx.json").read_text(encoding="utf-8"))
 STATE = DOCS / "data" / "reports.json"
 mean = st.mean
+median = st.median
 DOW = "월화수목금토일"
 
 S = json.loads((DOCS / "data" / "summary.json").read_text(encoding="utf-8"))
@@ -358,7 +360,16 @@ def scenario(year, b):
         for h, v in H.items():
             R.append(dict(d=d, m=d[:7], h=h, wd=is_wd(d), smp=SMP[d][h], nl=v["dem"] - v.get("sunM", 0) - v.get("wind", 0), sol=v.get("sunM", 0) + v["hid"],
                           tot=v["dem"] + v["hid"], nuc=v.get("nuc", 0), coal=v.get("coal", 0), lng=v.get("lng", 0), pump=v.get("pump", 0)))
-    NMIN, KN = min(r["nl"] for r in R), 40
+    KN = 40
+    # 최소 순부하: KPX가 '전력수급 제약'으로 태양광 출력제어를 한 날의 순부하 최저(시간) 중앙값
+    w0, w1 = KCUR["win"]; kd = []
+    for x in KCUR["days"]:
+        c = [r for r in R if r["d"] == x["d"] and w0 <= r["h"] <= w1]
+        if c:
+            q = min(c, key=lambda r: r["nl"]); kd.append(q)
+    kd_nl = sorted(r["nl"] for r in kd)
+    NMIN = median(kd_nl) if kd_nl else min(r["nl"] for r in R)
+    FL = lambda r: min(NMIN, r["nl"])  # 올해 이미 더 낮게 운영된 시간은 그 수준까지 허용
     bym = defaultdict(list)
     for r in R:
         bym[r["m"]].append(r)
@@ -379,8 +390,8 @@ def scenario(year, b):
                 out.append(c["smp"])
         return mean(out)
 
-    def price(m, x, excl):
-        return knn(bym[m], mnl[m], x, excl) if x >= mlo[m] else knn(pool, pnl, max(x, NMIN), excl)
+    def price(m, x, excl, fl=0):
+        return knn(bym[m], mnl[m], x, excl) if x >= mlo[m] else knn(pool, pnl, max(x, fl), excl)
 
     # 검증(같은 날은 빼고 재현)
     pm = defaultdict(list); am = defaultdict(list)
@@ -413,7 +424,8 @@ def scenario(year, b):
             k = eff[y] / eff[year]; gd = (1 + g) ** (y - year); out = []; nls = []
             for r in R:
                 nl = r["nl"] + (gd - 1) * r["tot"] - (k - 1) * r["sol"]
-                out.append((r, price(r["m"], nl, r["d"]), max(0, NMIN - nl))); nls.append(max(nl, NMIN))
+                fl = FL(r)
+                out.append((r, price(r["m"], nl, r["d"], fl), max(0, fl - nl))); nls.append(max(nl, fl))
             A = lambda f: round(mean(p for r, p, cu in out if f(r)), 1)
             res[c][y] = dict(k=round(k, 3), gd=round(gd, 3), all=A(lambda r: True),
                              totGW=round(mean(gd * r["tot"] for r in R) / 1000, 1), nlGW=round(mean(nls) / 1000, 1), day=A(lambda r: 9 <= r["h"] <= 16),
@@ -439,13 +451,17 @@ def scenario(year, b):
     lowinfo = dict(n=len(low), hol=sum(1 for r in low if not r["wd"]), h0=min(r["h"] for r in low), h1=max(r["h"] for r in low), top=lowd,
                    nlavg=round(mean(r["nl"] for r in low) / 1000, 1))
     lowp = sorted(r["smp"] for r in low)
+    kmix = {f: round(mean(r[f] for r in kd) / 1000, 1) for f in ("nuc", "coal", "lng", "pump")} if kd else mins
+    kpx = dict(days=[dict(d=r["d"], h=r["h"], nl=round(r["nl"] / 1000, 1), no=next(x["no"] for x in KCUR["days"] if x["d"] == r["d"])) for r in kd],
+               med=round(NMIN / 1000, 1), lo=round(kd_nl[0] / 1000, 1) if kd_nl else None, hi=round(kd_nl[-1] / 1000, 1) if kd_nl else None,
+               mix=kmix, url=KCUR["url"], excl=KCUR.get("excluded", []), ymin=round(low[0]["nl"] / 1000, 1))
     return dict(year=year, b=b, NMIN=round(NMIN / 1000, 1), err=round(err, 1), add=round(add, 2), cagr=round(cagr * 100, 1),
                 adds=[round(end[ys[i]] - end[ys[i - 1]], 1) for i in range(1, len(ys))], ys=ys, end={str(k): v for k, v in end.items()},
                 lin_end={str(y): round(lin_end(y), 1) for y in range(ys[0], target + 1)}, cg_end={str(y): round(cg_end(y), 1) for y in range(ys[0], target + 1)},
                 target=target, res=res, mins=mins, minr=minr, minh=minh, lowinfo=lowinfo, smpy=SMPY["values"], dg={k: dict(v, rate=round(v["rate"] * 100, 1), raw=v["rate"]) for k, v in DGR.items() if k in ("t", "p")},
                 demh={k: v for k, v in DGR.get("hist", {}).items() if not k.startswith("_")}, low_nl=[round(low[0]["nl"] / 1000, 1), round(low[-1]["nl"] / 1000, 1)],
                 low_smp=[round(lowp[len(lowp) // 4]), round(lowp[len(lowp) * 3 // 4])],
-                act=round(mean(r["smp"] for r in R), 1), nlb=nlb)
+                act=round(mean(r["smp"] for r in R), 1), nlb=nlb, kpx=kpx)
 
 
 # ---------------- 보고서 한 개 만들기 ----------------
@@ -722,7 +738,7 @@ def text(m, lab, per, state, final, cut, cur, prv, lyr, N, Pm, mom, mx, mn, at, 
                        f"<b>상단</b> 매년 +{f1(sc['cagr'])}% → <b>{f1(sc['cg_end'][str(tg)])}GW</b>"),
             ("근거", f"사업용 태양광 연말 설비 {sc['ys'][0]}~{sc['ys'][-1]}년 {caps}GW"),
             ("SMP 계산", "올해 시간별 실적에서 <b>순부하가 비슷한 시간의 SMP</b>를 그대로 적용"),
-            ("출력제어", f"순부하가 올해 최저({f1(sc['NMIN'])}GW)보다 낮아지는 만큼 — 모두 태양광 몫으로 계산(상한값)"),
+            ("출력제어", f"순부하가 최소 순부하({f1(sc['NMIN'])}GW, KPX 수급 출력제어일 기준)보다 낮아지는 만큼 — 모두 태양광 몫으로 계산"),
             ("고정 조건", f"날씨·수요·연료비·발전설비는 올해(1.1~{per.split('~')[1]})와 동일"),
             ("검증", f"같은 방법으로 올해 실적 재현 시 월평균 SMP 오차 ±{f1(sc['err'])}원")]
     if CAP.get("gov_target_2030"):
@@ -732,7 +748,7 @@ def text(m, lab, per, state, final, cut, cur, prv, lyr, N, Pm, mom, mx, mn, at, 
     T["sc_end"] = per.split("~")[1]
     T["sc1_msg"] = f"전력수요 2개 × 태양광 설비 2개 = <span class=\"em\">시나리오 4개</span>로 {tg}년까지 계산"
     DGs, mi = sc["dg"], sc["mins"]
-    mh = sc["minh"]
+    mh = sc["minh"]; kp = sc["kpx"]
     mdt = f"'{mh['d'][2:4]}.{int(mh['d'][5:7])}.{int(mh['d'][8:])} {mh['h']}시" + (" (설 연휴)" if mh["d"][5:] in ("02-16", "02-17", "02-18") and mh["d"].startswith("2026") else "")
     bs = lambda s: f'<span class="bs">{s}</span>'
     tgA = lambda s: f'<span class="tg s1">{s}</span>'
@@ -745,10 +761,10 @@ def text(m, lab, per, state, final, cut, cur, prv, lyr, N, Pm, mom, mx, mn, at, 
               tgA("Base") + kv(f"{round(sc['lin_end'][str(tg)])}GW") + bs(f"매년 +{f1(sc['add'])}GW ('23~'25 평균)"),
               tgB("Upside") + kv(f"{round(sc['cg_end'][str(tg)])}GW") + bs(f"매년 +{f1(sc['cagr'])}% ('22~'25 연평균)")),
              ("③ 발전량", "올해 시간별 출력 × 설비 배율", f"{tg}년 올해의 " + kv(f"{f1(kl)}배"), f"{tg}년 올해의 " + kv(f"{f1(kc)}배")),
-             ("④ 최소발전량", "올해 전기가 가장 남은 시간 실적",
-              f"원전 <b>{f1(mh['nuc'])}</b> · 석탄 <b>{f1(mh['coal'])}</b> · LNG <b>{f1(mh['lng'])}GW</b> → 순부하 " + kv(f"{f1(mh['nl'])}GW")
+             ("④ 최소발전량", "KPX 수급 출력제어일 순부하",
+              f"원전 <b>{f1(kp['mix']['nuc'])}</b> · 석탄 <b>{f1(kp['mix']['coal'])}</b> · LNG <b>{f1(kp['mix']['lng'])}GW</b> → 최소 순부하 " + kv(f"{f1(kp['med'])}GW")
               + ' <a class="ax" href="#appxMin">근거 보기 ▶</a>'
-              + bs(f"올해 전기가 가장 남았던 {mdt.split(' (')[0]} 실적으로 설정")
+              + bs(f"KPX가 '전력수급 제약'으로 태양광을 끈 올해 {len(kp['days'])}일의 순부하 중앙값")
               + '<span class="warn">→ 최소발전량을 감안하면 태양광 증가분 중 일부는 출력제어됨</span>', None),
              ("⑤ SMP", "비슷한 순부하 시간의 SMP", f"올해 실적 재현 오차 " + kv(f"±{f1(sc['err'])}원"), None)]
     T["sc1_tbl"] = "".join(f'<tr><td class="rh">{a_}</td><td>{b_}</td>' + (f'<td>{c_}</td><td>{d_}</td>' if d_ else f'<td colspan="2">{c_}</td>') + "</tr>"
@@ -773,15 +789,17 @@ def text(m, lab, per, state, final, cut, cur, prv, lyr, N, Pm, mom, mx, mn, at, 
     T["sc0_note"] = "※ 수요: 한전 2024·2025 결산, 11차 전력수급기본계획(2025.2 확정) · 설비: 에너지공단 보급통계, 산업부(2025.1), 기후부(2026.8)"
     li = sc["lowinfo"]; mr = sc["minr"]
     tops = ", ".join(f"{int(d_[5:7])}/{int(d_[8:])}" for d_ in li["top"])
-    T["sc2_msg"] = f"올해 전기가 가장 남았던 <span class=\"em\">{mdt.replace(' (', '(')}</span> 실적을 최소발전량으로 설정"
-    T["sc2_h"] = f"{int(mh['d'][5:7])}/{int(mh['d'][8:])} {mh['h']}시"
-    T["sc2_rows"] = "".join(f'<tr><td class="rh">{n_}</td><td class="r"><b>{f1(mh[k_])}</b></td><td class="r">{f1(mr[k_][0])}~{f1(mr[k_][1])}</td><td>{w_}</td></tr>'
-                            for n_, k_, w_ in (("원전", "nuc", "출력 조절이 어려워 상시 운전"), ("석탄", "coal", "필수운전 발전기는 못 세움"),
-                                               ("LNG", "lng", "열 공급·저녁 피크 대비")))
-    T["sc2_box"] = (f"원전 {f1(mh['nuc'])} + 석탄 {f1(mh['coal'])} + LNG {f1(mh['lng'])} − 양수 충전 {f1(abs(mh['pump']))} + 기타 {f1(mh['etc'])}"
-                    f" = 순부하 <b>{f1(mh['nl'])}GW</b> → 이 밑은 태양광 출력제어")
-    T["sc2_note"] = (f"※ KPX 실시간 수급현황 · 범위 = 순부하 최저 {li['n']}시간(주말·공휴일 {li['hol']}시간, {li['h0']}~{li['h1']}시 · {tops} 등) · "
-                     "석탄: 경부하기에도 비수도권 필수운전 약 13대 운전(산업부 2025 가을 대책)")
+    kd = kp["days"]; dd = lambda d_: f"{int(d_[5:7])}/{int(d_[8:])}"
+    T["sc2_msg"] = (f"KPX가 <b>‘전력수급 제약’</b>으로 태양광을 끈 올해 {len(kd)}일의 순부하 중앙값 "
+                    f"<span class=\"em\">{f1(kp['med'])}GW</span>를 최소 순부하로 설정")
+    T["sc2_h"] = "출력제어일 평균"
+    T["sc2_rows"] = ("".join(f'<tr><td class="rh">{n_}</td><td class="r"><b>{f1(kp["mix"][k_])}</b></td><td>{w_}</td></tr>'
+                             for n_, k_, w_ in (("원전", "nuc", "출력 조절이 어려워 상시 운전"), ("석탄", "coal", "필수운전 발전기는 못 세움"),
+                                                ("LNG", "lng", "열 공급·저녁 피크 대비"))))
+    T["sc2_box"] = (f"최소 순부하 <b>{f1(kp['med'])}GW</b> (범위 {f1(kp['lo'])}~{f1(kp['hi'])}GW) → 순부하가 이 밑으로 내려가는 만큼 태양광 출력제어"
+                    f"<br><small>참고: 올해 순부하 최저 {f1(kp['ymin'])}GW(2/17 설 연휴)는 사유가 ‘전력망 제약’뿐이라 제외</small>")
+    T["sc2_note"] = (f"※ 출처: KPX 비중앙 출력제어 정보 ‘육지 출력제어 실적 안내’ 중 제어사유에 ‘전력수급 제약’이 있는 날 "
+                     f"({', '.join(dd(x['d']) for x in kd)}) · 각 날 10~16시 중 순부하 최저 시간 · 순부하 = 계통수요 − 시장 태양광·풍력(출력제어 후)")
     T["s8_tbl"] = "".join(f'<tr><td class="rh">{k}</td><td>{v}</td></tr>' for k, v in rows)
     T["s9_note"] = (f"연평균 · {y0}년 = 1.1~{per.split('~')[1]} 실적 · SMP 2022~2025년 한전 결산 · 총수요 = 계통수요 + 시장 외 태양광 · 순부하 = 계통수요 − 시장 태양광·풍력(출력제어 후)")
     # 6 종합
