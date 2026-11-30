@@ -358,7 +358,7 @@ table.t{font-size:19px} .t td,.t th{padding:8px 12px}
         <div class="sh"><span>연평균 SMP: 실적과 시나리오</span><small>원/kWh</small></div>
         <div class="cv"><canvas id="cRes" role="img" aria-label="2022~2025 연평균 SMP 실적과 2026~2030 시나리오 4개"></canvas></div>
       </div></div>
-      <div class="card" style="width:470px"><div class="cb">
+      <div class="card" style="width:520px"><div class="cb">
         <div class="sh"><span>2030년 시나리오별 결과</span></div>
         <table class="t calc"><thead><tr><th>시나리오</th><th class="r">연평균</th><th class="r">낮 10~17시</th><th class="r">출력제어</th></tr></thead><tbody>{{s8_rows}}</tbody></table>
         <div class="bx" style="margin-top:auto">{{s8_box}}</div>
@@ -501,7 +501,7 @@ mk('cBand',{type:'bar',data:{labels:D.nlb.map(b=>b[0]),datasets:[{label:'평균 
   pts.forEach(p=>{ctx.fillStyle=p.c;ctx.fillText(p.t,p.x+10,p.y)});ctx.restore()}};
  mk('cRes',{type:'line',data:{labels:L.map(String),datasets:ds},
   options:{layout:{padding:{right:175,top:24,left:6}},plugins:{legend:{display:false},vLabel:{on:true,only:[0],size:16,fmt:v=>f1(v)},tooltip:Object.assign({callbacks:{label:c=>c.raw==null?null:`${c.dataset.label} ${f1(c.raw)}원`}},tip)},
-   scales:{x:{grid:noGrid,ticks:{font:big}},y:ax({min:80,max:220,ticks:{font:big,stepSize:20}})}},plugins:[endL]})}
+   scales:{x:{offset:true,grid:noGrid,ticks:{font:big}},y:ax({min:80,max:220,ticks:{font:big,stepSize:20}})}},plugins:[endL]})}
 
 /* 점검: 월별 재현 */
 {const M=Object.keys(D.rep);
