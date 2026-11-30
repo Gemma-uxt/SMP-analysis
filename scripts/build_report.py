@@ -350,6 +350,99 @@ def stats(a, b):
         missing=sum(24 - len(H[d]) for d in ds))
 
 
+
+# ---------------- 태양광 시나리오 미니 리포트 (단계별 설명) ----------------
+def build_mini(sc, updated, end):
+    f1 = lambda v: f"{v:.1f}"; f2 = lambda v: f"{v:.2f}"
+    E, P, tg, kp = sc["example"], sc["res"], sc["target"], sc["kpx"]
+    NM = {"lin_t": "Base·추세", "lin_p": "Base·전기본", "cg_t": "Upside·추세", "cg_p": "Upside·전기본"}
+    act = sc["act"]
+    d_ = date.fromisoformat(E["d"])
+    exlab = f"{d_.month}월 {d_.day}일 {E['h']}~{E['h'] + 1}시"
+    T = dict(end=end, updated=updated, nR=f"{sc['nR']:,}", exlab=exlab, exday=f"{d_.month}월 {d_.day}일", exsc=f"{NM[E['sc']]} {tg}년", nmin=f1(kp["med"]))
+    v = [P[c][tg]["all"] for c in NM]
+    T["s1_msg"] = (f"{tg}년 연평균 SMP는 시나리오에 따라 <span class=\"em\">{f1(min(v))}~{f1(max(v))}원</span> "
+                   f"(올해 {f1(act)}원) — 수요 증가 속도에 따라 방향이 갈림")
+    k = ""
+    for c in ("cg_t", "lin_t", "cg_p", "lin_p"):
+        r = P[c][tg]; dv = r["all"] - act
+        k += (f'<div class="kc{"" if c.endswith("_t") else " g"}"><div class="n">{NM[c]}</div><div class="v">{f1(r["all"])}<small>원</small></div>'
+              f'<div class="d">올해 대비 <b>{"+" if dv > 0 else "−"}{f1(abs(dv))}원</b> · 출력제어 {f2(r["curTWh"])}TWh</div></div>')
+    T["s1_kpi"] = k
+    steps = [("STEP 1", "올해 시간별 실적", f"{sc['nR']:,}시간의 수요·태양광·풍력·SMP"),
+             ("STEP 2", f"{tg}년 배율", "태양광 설비·수요가 올해의 몇 배인지"),
+             ("STEP 3", "새 순부하", "올해 순부하 + 수요 증가 − 태양광 증가"),
+             ("STEP 4", "최소 순부하", f"{f1(kp['med'])}GW 밑은 태양광 출력제어"),
+             ("STEP 5", "SMP 찾기", "비슷한 순부하였던 올해 40개 시간 평균"),
+             ("STEP 6", "평균", "모든 시간 평균 = 연평균 SMP")]
+    T["s1_steps"] = "".join(f'<div class="st"><span class="no">{a}</span><span class="tt">{b}</span><span class="ds">{c}</span></div>' for a, b, c in steps)
+    T["s1_note"] = ("※ 시나리오 = 전력수요 2개(추세: 최근 판매량 추세 · 전기본: 11차 전력수급기본계획) × 태양광 설비 2개(Base: 매년 같은 양 증가 · Upside: 매년 같은 비율 증가)"
+                    " · 출력제어는 올해 실적 기간 기준")
+    lo, hi = sc["nlb"][0], sc["nlb"][-1]
+    T["s2_msg"] = (f"올해 순부하 {lo[0]}GW 시간의 SMP는 평균 <span class=\"em\">{round(lo[1])}원</span>, "
+                   f"{hi[0]}GW 시간은 {round(hi[1])}원 — 이 관계로 미래 SMP를 추정")
+    T["s3_msg"] = f"예시 시간의 순부하는 {f2(E['nl'])}GW, 실제 SMP는 {f1(E['smp'])}원"
+    rows = [("계통수요", E["dem"], "KPX 실시간 수급현황", ""), ("시장 태양광", E["sunM"], "전력시장에서 거래된 태양광", ""),
+            ("풍력", E["wind"], "", ""), ("시장 외 태양광", E["hid"], "한전 PPA·자가용 (KPX 추정)", ""),
+            ("총수요", E["tot"], "계통수요 + 시장 외 태양광", "sum"), ("태양광 합계", E["sol"], "시장 태양광 + 시장 외 태양광", "sum"),
+            ("순부하", E["nl"], "계통수요 − 시장 태양광 − 풍력", "key")]
+    T["s3_rows"] = "".join(f'<tr class="{c}"><td class="rh">{a}</td><td class="r"><b>{f2(b)}</b></td><td>{s_}</td></tr>' for a, b, s_, c in rows) \
+        + f'<tr><td class="rh">실제 SMP</td><td class="r"><b>{f1(E["smp"])}</b></td><td>원/kWh</td></tr>'
+    ys = sc["ys"]; cap = sc["end"]
+    T["s4_msg"] = (f"{tg}년 태양광 설비는 올해의 <span class=\"em\">{P['lin_t'][tg]['k']:.2f}배(Base)·{P['cg_t'][tg]['k']:.2f}배(Upside)</span>, "
+                   f"수요는 {P['lin_t'][tg]['gd']:.3f}배(추세)·{P['lin_p'][tg]['gd']:.3f}배(전기본)")
+    src = {"2022": "신규 설치량으로 역산", "2023": "에너지공단 보급통계", "2024": "산업부(2025.1)", "2025": "기후부(2026.8)"}
+    T["s4_cap"] = ("".join(f'<tr><td class="rh">{y}년 말</td><td class="r">{f1(cap[str(y)])}GW</td><td>{src.get(str(y), "")}</td></tr>' for y in ys)
+                   + f'<tr class="sum"><td>Base {tg}</td><td class="r"><b>{f1(sc["lin_end"][str(tg)])}GW</b></td><td>매년 +{f1(sc["add"])}GW → 배율 <b>{P["lin_t"][tg]["k"]:.2f}</b></td></tr>'
+                   + f'<tr class="sum"><td>Upside {tg}</td><td class="r"><b>{f1(sc["cg_end"][str(tg)])}GW</b></td><td>매년 +{f1(sc["cagr"])}% → 배율 <b>{P["cg_t"][tg]["k"]:.2f}</b></td></tr>')
+    dg = sc["dg"]; n = tg - sc["year"]
+    T["s4_dem"] = "".join(f'<tr class="sum"><td>{dg[k_]["name"]}</td><td class="r">+{dg[k_]["raw"] * 100:.2f}%</td><td class="r"><b>{P["lin_" + k_][tg]["gd"]:.3f}</b></td></tr>' for k_ in ("t", "p"))
+    T["s4_dem_note"] = (f"<li><b>추세</b>: 한전 판매량 '22년 547.9 → '25년 549.4TWh의 연평균</li>"
+                        f"<li><b>전기본</b>: 11차 전기본 최대수요 '23년 98.3 → '38년 129.3GW의 연평균</li>"
+                        f"<li>배율 = (1 + 연 증가율)<sup>{n}</sup> ({sc['year']}→{tg}년, {n}년)</li>")
+    T["s4_note"] = ("※ 설비는 <b>사업용 태양광 기준</b>(자가용 제외) · 태양광 배율 = {0}년 설비 ÷ 올해 실적 기간의 평균 설비 · "
+                    "자가용·PPA 태양광도 같은 배율로 늘어난다고 가정").format(tg)
+    T["s5_eq"] = (f'<div class="eb"><small>올해 순부하</small><b>{f2(E["nl"])}</b><i>STEP 1</i></div><span class="op">+</span>'
+                  f'<div class="eb up"><small>수요 증가분</small><b>{f2(E["dinc"])}</b><i>총수요 {f2(E["tot"])} × ({E["gd"]:.3f} − 1)</i></div><span class="op">−</span>'
+                  f'<div class="eb dn"><small>태양광 증가분</small><b>{f2(E["sinc"])}</b><i>태양광 합계 {f2(E["sol"])} × ({E["k"]:.3f} − 1)</i></div><span class="op">=</span>'
+                  f'<div class="eb hl"><small>새 순부하</small><b>{f2(E["nnl"])}</b><i>GW</i></div>')
+    T["s6_msg"] = (f"새 순부하 {f2(E['nnl'])}GW &lt; 최소 {f2(E['fl'])}GW → "
+                   f"<span class=\"em\">{f2(E['cut'])}GW 태양광 출력제어</span>, SMP는 {f2(E['ap'])}GW로 찾음") if E["cut"] > 0 else \
+                  f"새 순부하 {f2(E['nnl'])}GW가 최소 순부하 {f2(E['fl'])}GW보다 높아 출력제어 없음"
+    T["s6_rows"] = (f'<tr><td class="rh">새 순부하</td><td class="r"><b>{f2(E["nnl"])}</b></td></tr>'
+                    f'<tr><td class="rh">최소 순부하</td><td class="r"><b>{f2(E["fl"])}</b></td></tr>'
+                    f'<tr class="sum"><td>태양광 출력제어</td><td class="r"><b>{f2(E["cut"])}</b><span class="s">최소 − 새 순부하</span></td></tr>'
+                    f'<tr class="key"><td>적용 순부하</td><td class="r"><b>{f2(E["ap"])}</b><span class="s">둘 중 큰 값</span></td></tr>')
+    T["s6_note"] = (f"※ KPX ‘육지 출력제어 실적 안내’ 중 제어사유에 ‘전력수급 제약’이 있는 올해 {len(kp['days'])}일, 각 날 낮 순부하 최저 · "
+                    f"중앙값 {f1(kp['med'])}GW (범위 {f1(kp['lo'])}~{f1(kp['hi'])}GW) · 2/17(설 연휴, {f1(kp['ymin'])}GW)은 사유가 ‘전력망 제약’뿐이라 제외")
+    nb = E["nb"]; nls = [x[0] for x in nb]; sm = [x[1] for x in nb]
+    T["s7_msg"] = (f"적용 순부하 {f2(E['ap'])}GW와 가장 비슷했던 올해 40개 시간의 SMP 평균 = <span class=\"em\">{f1(E['nbavg'])}원</span>"
+                   f" (이 시간 실제 {f1(E['smp'])}원)")
+    T["s7_li"] = (f"<li>올해 시간 중 순부하가 <b>{f2(E['ap'])}GW에 가장 가까운 40개</b>를 고름</li>"
+                  + (f"<li>원칙은 <b>같은 달</b>에서 찾지만, {d_.month}월에는 이렇게 낮은 순부하가 거의 없어(하위 2% = {f1(E['mlo'])}GW) <b>1~11월 전체</b>에서 찾음</li>"
+                     if not E["month_used"] else f"<li><b>같은 달({d_.month}월)</b> 시간에서 찾음 — 계절마다 연료비·발전기 상황이 달라서</li>")
+                  + "<li>그 40개 시간의 실제 SMP를 평균</li>")
+    T["s7_rows"] = (f'<tr><td class="rh">40개 시간 순부하</td><td class="r"><b>{f1(min(nls))}~{f1(max(nls))}</b>GW</td></tr>'
+                    f'<tr><td class="rh">40개 시간 SMP</td><td class="r"><b>{f1(min(sm))}~{f1(max(sm))}</b>원</td></tr>'
+                    f'<tr class="key"><td>추정 SMP (평균)</td><td class="r"><b>{f1(E["nbavg"])}</b>원</td></tr>')
+    T["s8_msg"] = (f"STEP 1~5를 올해 {sc['nR']:,}시간 × 시나리오 4개 × {sc['year']}~{tg}년에 반복해 평균 → "
+                   f"{tg}년 <span class=\"em\">{f1(min(v))}~{f1(max(v))}원</span>")
+    T["s8_rows"] = "".join(f'<tr><td class="rh">{NM[c]}</td><td class="r"><b>{f1(P[c][tg]["all"])}</b></td><td class="r">{f1(P[c][tg]["day"])}</td>'
+                           f'<td class="r">{f2(P[c][tg]["curTWh"])}TWh<span class="s">태양광의 {f1(P[c][tg]["curPct"])}%</span></td></tr>' for c in ("cg_t", "lin_t", "cg_p", "lin_p"))
+    T["s8_box"] = (f"추세 수요면 태양광 효과로 SMP 하락, 전기본 수요면 수요 증가 효과가 더 커서 상승 · "
+                   f"{f1(kp['med'])}GW 밑으로 남는 전기는 출력제어")
+    T["s8_note"] = (f"※ 2022~2025년 = 한전 결산 연평균 SMP · {sc['year']}년 실적 = 1.1~{end} 평균 · 시나리오 연평균 = 올해 실적 기간({sc['nR']:,}시간) 평균 · 원/kWh")
+    T["s9_msg"] = f"같은 방법으로 올해를 다시 계산하면 월평균 SMP 오차 <span class=\"em\">±{f1(sc['err'])}원</span> 이내"
+    D = dict(nlb=sc["nlb"], ex=E, kpx=kp, nmin=kp["med"], res=P, smpy=sc["smpy"], act=act, rep=sc["rep"])
+    html = Path("scripts/mini_template.html").read_text(encoding="utf-8")
+    for k_, v_ in T.items():
+        html = html.replace("{{" + k_ + "}}", str(v_))
+    html = html.replace("__DATA__", json.dumps(D, ensure_ascii=False, separators=(",", ":")))
+    left = re.findall(r"\{\{\w+\}\}", html)
+    if left:
+        raise SystemExit("미니 리포트 채우지 못한 자리: " + ", ".join(sorted(set(left))))
+    return html
+
 # ---------------- 중장기 태양광 시나리오 ----------------
 def scenario(year, b):
     R = []
@@ -436,6 +529,36 @@ def scenario(year, b):
                              curPct=round(sum(cu for r, p, cu in out) / max(1, sum(k * r["sol"] for r in R)) * 100, 1),
                              mon={m: round(mean(p for r, p, cu in out if r["m"] == m), 1) for m in sorted(bym)},
                              prof=[round(mean(p for r, p, cu in out if r["h"] == h), 1) for h in range(24)])
+    # 미니 리포트용: 한 시간을 골라 단계별로 따라가기 (Upside·추세, 목표연도)
+    def knn_rows(arr, nls, x, excl):
+        i = bisect.bisect_left(nls, x); lo, hi = i - 1, i; out = []
+        while len(out) < KN and (lo >= 0 or hi < len(arr)):
+            if hi >= len(arr) or (lo >= 0 and x - nls[lo] <= nls[hi] - x):
+                c = arr[lo]; lo -= 1
+            else:
+                c = arr[hi]; hi += 1
+            if c["d"] != excl:
+                out.append(c)
+        return out
+    exd = next((d_ for d_ in (f"{year}-10-15", f"{year}-05-15") if any(r["d"] == d_ for r in R)), R[len(R) // 2]["d"])
+    er = next(r for r in R if r["d"] == exd and r["h"] == 12)
+    ec = "cg_t"; ey = res[ec][target]
+    enl = er["nl"] + (ey["gd"] - 1) * er["tot"] - (ey["k"] - 1) * er["sol"]
+    efl = FL(er); eap = max(enl, efl)
+    usem = eap >= mlo[er["m"]]
+    nb = knn_rows(bym[er["m"]], mnl[er["m"]], eap, er["d"]) if usem else knn_rows(pool, pnl, eap, er["d"])
+    g1 = lambda v: round(v / 1000, 2)
+    H0 = hourly(er["d"])[er["h"]]
+    example = dict(d=er["d"], h=er["h"], dem=g1(H0["dem"]), sunM=g1(H0.get("sunM", 0)), wind=g1(H0.get("wind", 0)), hid=g1(H0["hid"]),
+                   tot=g1(er["tot"]), sol=g1(er["sol"]), nl=g1(er["nl"]), smp=round(er["smp"], 1),
+                   k=ey["k"], gd=ey["gd"], dinc=g1((ey["gd"] - 1) * er["tot"]), sinc=g1((ey["k"] - 1) * er["sol"]),
+                   nnl=g1(enl), fl=g1(efl), cut=g1(max(0, efl - enl)), ap=g1(eap), month_used=usem, mlo=g1(mlo[er["m"]]),
+                   nb=[[g1(c["nl"]), round(c["smp"], 1), c["d"], c["h"]] for c in nb], nbavg=round(mean(c["smp"] for c in nb), 1),
+                   cloud=[[g1(r["nl"]), round(r["smp"], 1)] for r in (bym[er["m"]] if usem else pool)])
+    dayr = sorted((r for r in R if r["d"] == er["d"]), key=lambda r: r["h"])
+    example["day"] = [[r["h"], g1(r["nl"]), g1(r["nl"] + (ey["gd"] - 1) * r["tot"] - (ey["k"] - 1) * r["sol"]), g1(FL(r))] for r in dayr]
+    example["sc"] = ec
+    rep = {m_: [round(mean(am[m_]), 1), round(mean(pm[m_]), 1)] for m_ in sorted(am)}
     # 순부하 구간별 올해 실제 SMP (계산 방법 설명용)
     bands = defaultdict(list)
     for r in R:
@@ -461,7 +584,7 @@ def scenario(year, b):
                 target=target, res=res, mins=mins, minr=minr, minh=minh, lowinfo=lowinfo, smpy=SMPY["values"], dg={k: dict(v, rate=round(v["rate"] * 100, 1), raw=v["rate"]) for k, v in DGR.items() if k in ("t", "p")},
                 demh={k: v for k, v in DGR.get("hist", {}).items() if not k.startswith("_")}, low_nl=[round(low[0]["nl"] / 1000, 1), round(low[-1]["nl"] / 1000, 1)],
                 low_smp=[round(lowp[len(lowp) // 4]), round(lowp[len(lowp) * 3 // 4])],
-                act=round(mean(r["smp"] for r in R), 1), nlb=nlb, kpx=kpx)
+                act=round(mean(r["smp"] for r in R), 1), nlb=nlb, kpx=kpx, example=example, rep=rep, nR=len(R))
 
 
 # ---------------- 보고서 한 개 만들기 ----------------
@@ -539,7 +662,7 @@ def build(m, today):
             raise SystemExit("채우지 못한 자리: " + ", ".join(sorted(set(left))))
         return html
     (DOCS / f"{m}.html").write_text(render(False), encoding="utf-8")
-    MINI_HTML[m] = render(True)  # 태양광 시나리오 미니 리포트(가장 최근 달 것을 main에서 저장)
+    MINI_HTML[m] = build_mini(sc, T["updated"], per.split("~")[1])  # 태양광 시나리오 미니 리포트(단계별 설명, 가장 최근 달 것을 main에서 저장)
     return dict(m=m, final=final, period=per, title=lab["cur"])
 
 
@@ -757,7 +880,7 @@ def text(m, lab, per, state, final, cut, cur, prv, lyr, N, Pm, mom, mx, mn, at, 
     mrows = [("① 전력수요", "총수요 × 연 증가율",
               tgA("추세") + kv(f"+{f1(DGs['t']['rate'])}%/년") + bs("한전 판매량 '22~'25 연평균"),
               tgB("전기본") + kv(f"+{f1(DGs['p']['rate'])}%/년") + bs("11차 전기본 최대수요 '23~'38 연평균")),
-             ("② 설비", "최근 3년 증가 속도",
+             ("② 설비", "사업용 태양광 최근 3년 증가 속도",
               tgA("Base") + kv(f"{round(sc['lin_end'][str(tg)])}GW") + bs(f"매년 +{f1(sc['add'])}GW ('23~'25 평균)"),
               tgB("Upside") + kv(f"{round(sc['cg_end'][str(tg)])}GW") + bs(f"매년 +{f1(sc['cagr'])}% ('22~'25 연평균)")),
              ("③ 발전량", "올해 시간별 출력 × 설비 배율", f"{tg}년 올해의 " + kv(f"{f1(kl)}배"), f"{tg}년 올해의 " + kv(f"{f1(kc)}배")),
@@ -769,7 +892,7 @@ def text(m, lab, per, state, final, cut, cur, prv, lyr, N, Pm, mom, mx, mn, at, 
              ("⑤ SMP", "비슷한 순부하 시간의 SMP", f"올해 실적 재현 오차 " + kv(f"±{f1(sc['err'])}원"), None)]
     T["sc1_tbl"] = "".join(f'<tr><td class="rh">{a_}</td><td>{b_}</td>' + (f'<td>{c_}</td><td>{d_}</td>' if d_ else f'<td colspan="2">{c_}</td>') + "</tr>"
                            for a_, b_, c_, d_ in mrows)
-    T["sc1_note"] = "※ 한전 판매량은 자가용 태양광 소비 제외 · 설비: 에너지공단·산업부·기후부 · 날씨는 올해와 동일"
+    T["sc1_note"] = "※ 한전 판매량은 자가용 태양광 소비 제외 · 설비: 사업용 태양광 기준(에너지공단·산업부·기후부, 자가용 제외) · 날씨는 올해와 동일"
     def sc0(h, lines, cls=""):
         return (f'<div class="card f1"><div class="ch"{' style="background:#6B7585"' if cls else ''}>{h}</div><div class="cb" style="gap:6px;padding-top:12px"><ul class="d">'
                 + "".join(f"<li>{x}</li>" for x in lines) + "</ul></div></div>")
