@@ -199,7 +199,7 @@ section[data-sc] #scK .kpi .k2{font-size:32px} section[data-sc] #scK .kpi{paddin
     <h1>2026년 11월(1~29일)<br><span class="b">전력시장 검토 결과</span></h1>
     <div class="sub">핵심 요약 · 시간대별 SMP · 수요 변화 · 발전가격 stack 변화 · 원별 발전량 · 참고: 중장기 태양광 시나리오</div>
     <div class="pills"><span>잠정 · 11.1~11.29 실적</span><span>비교: 전년 11.1~11.29 · 2026년 10월</span><span>근거: KPX·한국가스공사·Open-Meteo</span></div>
-    <div class="note" style="margin-top:16px">자동 작성 2026-11-30 16:01</div>
+    <div class="note" style="margin-top:16px">자동 작성 2026-11-30 16:02</div>
   </div>
   <div class="rt">
     <svg viewBox="0 0 560 520" aria-label="발전가격 stack과 SMP 결정 일러스트">
@@ -233,7 +233,7 @@ section[data-sc] #scK .kpi .k2{font-size:32px} section[data-sc] #scK .kpi{paddin
     <h1>태양광 확대 시<br><span class="b">SMP 전망</span></h1>
     <div class="sub">① 태양광 발전량 추정 방법 · ② 추정 결과: SMP 영향</div>
     <div class="pills"><span>기준: 올해 1.1~11.29 실적</span><span>2030년까지 · 시나리오 4개(수요 2 × 설비 2)</span></div>
-    <div class="note" style="margin-top:16px">자동 작성 2026-11-30 16:01</div>
+    <div class="note" style="margin-top:16px">자동 작성 2026-11-30 16:02</div>
   </div>
   <div class="rt">
     <svg viewBox="0 0 560 520" aria-label="태양광 설비 증가와 SMP 일러스트">
@@ -398,7 +398,7 @@ section[data-sc] #scK .kpi .k2{font-size:32px} section[data-sc] #scK .kpi{paddin
   <div class="bd">
     <div class="row f1">
       <div class="card f1"><div class="cb">
-        <div class="sh"><span>KPX 수급 출력제어일의 순부하 최저</span><small>GW</small></div>
+        <div class="sh"><span>KPX 수급 출력제어일의 순부하 최저</span><small><b style="color:var(--red)">- - 중앙값 31.3GW</b> · GW</small></div>
         <div class="cv"><canvas id="cMin" role="img" aria-label="KPX 전력수급 제약 출력제어일별 순부하 최저값과 중앙값"></canvas></div>
       </div></div>
       <div class="card" style="width:560px"><div class="cb">
@@ -406,7 +406,7 @@ section[data-sc] #scK .kpi .k2{font-size:32px} section[data-sc] #scK .kpi{paddin
         <div class="bx r" style="margin-top:auto">최소 순부하 <b>31.3GW</b> (범위 28.8~36.6GW) → 순부하가 이 밑으로 내려가는 만큼 태양광 출력제어<br><small>참고: 올해 순부하 최저 26.1GW(2/17 설 연휴)는 사유가 ‘전력망 제약’뿐이라 제외</small></div>
       </div></div>
     </div>
-    <div class="note">※ 출처: KPX 비중앙 출력제어 정보 ‘육지 출력제어 실적 안내’ 중 제어사유에 ‘전력수급 제약’이 있는 날 (3/21, 3/28, 3/29, 4/5, 4/12, 4/25, 4/26, 5/1, 5/5, 5/9, 5/10, 5/16, 5/17, 5/24, 5/30, 5/31, 11/7) · 각 날 10~16시 중 순부하 최저 시간 · 순부하 = 계통수요 − 시장 태양광·풍력(출력제어 후)</div>
+    <div class="note">※ 출처: KPX 비중앙 출력제어 정보 ‘육지 출력제어 실적 안내’ 중 제어사유에 ‘전력수급 제약’이 있는 날 (3/21, 3/28, 3/29, 4/5, 4/12, 4/25, 4/26, 5/1, 5/5, 5/9, 5/10, 5/16, 5/17, 5/24, 5/30, 5/31, 11/7) · 각 날 낮 시간 중 순부하 최저 · 순부하 = 계통수요 − 시장 태양광·풍력(출력제어 후)</div>
   </div>
   <div class="ft"><span class="pg"></span></div>
 </section>
@@ -636,7 +636,7 @@ const lastA=Math.max(...Object.keys(SC.end).map(Number));
 const capY=Object.keys(SC.lin_end).map(Number).sort((a,b)=>a-b);
 {const K=SC.kpx,DY=K.days,MED=K.med;
  const medLn={id:'medLn',afterDatasetsDraw(ch){const {ctx,chartArea:a,scales:{y}}=ch,py=y.getPixelForValue(MED);ctx.save();ctx.strokeStyle=C.red||'#C8102E';ctx.lineWidth=2;ctx.setLineDash([6,4]);
-  ctx.beginPath();ctx.moveTo(a.left,py);ctx.lineTo(a.right,py);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle=C.red||'#C8102E';ctx.font='700 20px sans-serif';ctx.textAlign='right';ctx.fillText('중앙값 '+f1(MED)+'GW',a.right,py-8);ctx.restore()}};
+  ctx.beginPath();ctx.moveTo(a.left,py);ctx.lineTo(a.right,py);ctx.stroke();ctx.restore()}};
  mkS('cMin',{type:'bar',data:{labels:DY.map(x=>+x.d.slice(5,7)+'/'+ +x.d.slice(8)),datasets:[{label:'순부하 최저',data:DY.map(x=>x.nl),backgroundColor:C.slateD,borderRadius:4}]},
   options:{plugins:{legend:{display:false},tooltip:{titleFont:{size:20},bodyFont:{size:20},callbacks:{label:c=>`${f1(c.raw)}GW (${DY[c.dataIndex].h}시)`}}},
    scales:{y:{min:20,max:40,grid,border:{display:false},ticks:{font:{size:20},stepSize:5}},x:{grid:noGrid,ticks:{color:C.ink,font:{size:20},autoSkip:false,maxRotation:60,minRotation:60}}}},plugins:[medLn]})}

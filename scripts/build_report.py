@@ -799,7 +799,7 @@ def text(m, lab, per, state, final, cut, cur, prv, lyr, N, Pm, mom, mx, mn, at, 
     T["sc2_box"] = (f"최소 순부하 <b>{f1(kp['med'])}GW</b> (범위 {f1(kp['lo'])}~{f1(kp['hi'])}GW) → 순부하가 이 밑으로 내려가는 만큼 태양광 출력제어"
                     f"<br><small>참고: 올해 순부하 최저 {f1(kp['ymin'])}GW(2/17 설 연휴)는 사유가 ‘전력망 제약’뿐이라 제외</small>")
     T["sc2_note"] = (f"※ 출처: KPX 비중앙 출력제어 정보 ‘육지 출력제어 실적 안내’ 중 제어사유에 ‘전력수급 제약’이 있는 날 "
-                     f"({', '.join(dd(x['d']) for x in kd)}) · 각 날 10~16시 중 순부하 최저 시간 · 순부하 = 계통수요 − 시장 태양광·풍력(출력제어 후)")
+                     f"({', '.join(dd(x['d']) for x in kd)}) · 각 날 낮 시간 중 순부하 최저 · 순부하 = 계통수요 − 시장 태양광·풍력(출력제어 후)")
     T["s8_tbl"] = "".join(f'<tr><td class="rh">{k}</td><td>{v}</td></tr>' for k, v in rows)
     T["s9_note"] = (f"연평균 · {y0}년 = 1.1~{per.split('~')[1]} 실적 · SMP 2022~2025년 한전 결산 · 총수요 = 계통수요 + 시장 외 태양광 · 순부하 = 계통수요 − 시장 태양광·풍력(출력제어 후)")
     # 6 종합
