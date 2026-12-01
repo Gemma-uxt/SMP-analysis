@@ -399,7 +399,7 @@ section[data-sc] #scK .kpi .k2{font-size:32px} section[data-sc] #scK .kpi{paddin
  document.querySelectorAll('section[data-appx]').forEach(s=>s.classList.remove('slide'));
  if(MINI){document.querySelectorAll('.rpt').forEach(e=>e.remove());document.querySelector('.nav button').textContent='◀ 대시보드'}}
 /* ===== 덱 제어 (수정 불필요) ===== */
-const slides=[...document.querySelectorAll('.slide')],stage=document.getElementById('stage'),sel=document.getElementById('sel');
+const slides=[...document.querySelectorAll('.slide:not(.appx)')],stage=document.getElementById('stage'),sel=document.getElementById('sel');
 let cur=0;
 function fit(){stage.style.transform=`scale(${Math.min((innerWidth-40)/1280,(innerHeight-56-24)/720)})`}
 addEventListener('resize',fit);fit();

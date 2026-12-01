@@ -171,6 +171,16 @@ table.t{font-size:19px} .t td,.t th{padding:8px 12px}
 .eq .op{font-size:40px;font-weight:800;color:var(--ci);align-self:center}
 .eq.sm{justify-content:flex-start;gap:6px;flex-wrap:wrap} .eq.sm .eb{min-width:0;padding:6px 10px} .eq.sm .op{font-size:24px}
 @media print{.eq .eb.hl{-webkit-print-color-adjust:exact}}
+
+.vsteps{display:flex;flex-direction:column}
+.vs{display:flex;gap:14px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)} .vs:last-child{border-bottom:0}
+.vs .no{flex:0 0 78px;background:var(--navy);color:#fff;font-size:15px;font-weight:800;text-align:center;padding:4px 0}
+.vs .tx2{display:flex;flex-direction:column;line-height:1.35} .vs .tt{font-size:19px;font-weight:800;color:var(--navy)} .vs .ds{font-size:16px;color:var(--ink2)}
+.src{font-size:15px;color:var(--ink3);line-height:1.45;margin-top:6px}
+section.appx{display:none!important}
+section.appx.on{display:flex!important;position:absolute;inset:0;z-index:20;background:#fff;box-shadow:0 2px 14px rgba(15,30,50,.18)}
+a.ax{font-size:16px;font-weight:700;color:var(--ci);text-decoration:none;white-space:nowrap} a.ax:hover{text-decoration:underline}
+.axback{font-size:16px;font-weight:700;padding:5px 14px;border:1px solid var(--navy);background:#fff;color:var(--navy);cursor:pointer}
 /*/MCSS*/</style>
 </head>
 <body>
@@ -211,11 +221,17 @@ table.t{font-size:19px} .t td,.t th{padding:8px 12px}
   <div class="hd"><span class="pno">요약</span><span class="pt">결론과 계산 순서</span></div>
   <div class="msg">{{s1_msg}}</div>
   <div class="bd">
-    <div class="kc4">{{s1_kpi}}</div>
-    <div class="card"><div class="cb">
-      <div class="sh"><span>계산 순서 — 다음 장부터 한 시간을 예로 들어 순서대로 설명</span></div>
-      <div class="steps">{{s1_steps}}</div>
-    </div></div>
+    <div class="row f1">
+      <div class="card" style="width:560px"><div class="cb">
+        <div class="sh"><span>계산 순서</span><small>다음 장부터 한 시간을 예로 설명</small></div>
+        <div class="vsteps">{{s1_steps}}</div>
+      </div></div>
+      <div class="card f1"><div class="cb">
+        <div class="sh"><span>시나리오별 2030년 SMP 전망</span><small>원/kWh</small></div>
+        <table class="t calc"><thead><tr><th>시나리오</th><th class="r">2030년 SMP</th><th class="r">기준 대비</th><th class="r">출력제어</th></tr></thead><tbody>{{s1_tbl}}</tbody></table>
+        <div class="bx" style="margin-top:auto">{{s1_base}}</div>
+      </div></div>
+    </div>
     <div class="note">{{s1_note}}</div>
   </div>
   <div class="ft"><span class="pg"></span></div>
@@ -223,7 +239,7 @@ table.t{font-size:19px} .t td,.t th{padding:8px 12px}
 
 <!-- 핵심 아이디어 -->
 <section class="slide">
-  <div class="hd"><span class="pno">원리</span><span class="pt">순부하가 낮을수록 SMP가 낮다</span></div>
+  <div class="hd"><span class="pno">원리</span><span class="pt">순부하에 따른 SMP 추이</span></div>
   <div class="msg">{{s2_msg}}</div>
   <div class="bd">
     <div class="row f1">
@@ -247,29 +263,7 @@ table.t{font-size:19px} .t td,.t th{padding:8px 12px}
   <div class="ft"><span class="pg"></span></div>
 </section>
 
-<!-- STEP 1 -->
-<section class="slide">
-  <div class="hd"><span class="pno">STEP 1</span><span class="pt">기준 기간 시간별 실적 준비<small>예: {{exlab}}</small></span></div>
-  <div class="msg">{{s3_msg}}</div>
-  <div class="bd">
-    <div class="row f1">
-      <div class="card f1"><div class="cb">
-        <table class="t calc"><thead><tr><th>항목</th><th class="r">GW</th><th>계산·출처</th></tr></thead><tbody>{{s3_rows}}</tbody></table>
-      </div></div>
-      <div class="card" style="width:440px"><div class="cb">
-        <div class="sh"><span>왜 세 가지 값을 만드나</span></div>
-        <ul class="d">
-          <li><b>총수요</b>: 수요가 늘면 시장 밖 태양광이 쓰는 몫까지 같이 늘어나므로, 증가율을 곱할 바탕</li>
-          <li><b>태양광 합계</b>: 설비가 늘면 시장 안·밖 태양광 출력이 모두 같은 배율로 늘어난다고 봄</li>
-          <li><b>순부하</b>: SMP를 찾을 때 쓰는 값</li>
-        </ul>
-        <div class="bx" style="margin-top:auto">이 계산을 기준 기간 <b>{{nR}}시간</b> 모두에 대해 똑같이 함</div>
-      </div></div>
-    </div>
-    <div class="note">※ 시장 외 태양광 = 한전 PPA·자가용 태양광(KPX 추정) · 날씨는 기준 기간과 같다고 가정(시간별 태양광 출력 모양을 그대로 씀)</div>
-  </div>
-  <div class="ft"><span class="pg"></span></div>
-</section>
+
 
 <!-- STEP 2 -->
 <section class="slide">
@@ -277,12 +271,15 @@ table.t{font-size:19px} .t td,.t th{padding:8px 12px}
   <div class="msg">{{s4_msg}}</div>
   <div class="bd">
     <div class="row f1">
-      <div class="card f1"><div class="ch">태양광 설비 (사업용 기준)</div><div class="cb">
-        <table class="t calc"><thead><tr><th>구분</th><th class="r">설비</th><th>근거</th></tr></thead><tbody>{{s4_cap}}</tbody></table>
+      <div class="card f1"><div class="cb">
+        <div class="sh"><span>태양광 설비 (사업용, 연말)</span><small>GW</small></div>
+        <div class="cv"><canvas id="mCap" role="img" aria-label="태양광 설비 2022~2025 실적과 2030년까지 Base·Upside 전망"></canvas></div>
+        <div class="src">{{s4_cap_src}}</div>
       </div></div>
-      <div class="card f1"><div class="ch gray">전력수요</div><div class="cb">
-        <table class="t calc"><thead><tr><th>구분</th><th class="r">연 증가율</th><th class="r">2030년 배율</th></tr></thead><tbody>{{s4_dem}}</tbody></table>
-        <ul class="d" style="margin-top:6px">{{s4_dem_note}}</ul>
+      <div class="card f1"><div class="cb">
+        <div class="sh"><span>전력수요 (한전 판매량)</span><small>TWh</small></div>
+        <div class="cv"><canvas id="mDem" role="img" aria-label="전력수요 2022~2025 실적과 2030년까지 추세·전기본 전망"></canvas></div>
+        <div class="src">{{s4_dem_src}}</div>
       </div></div>
     </div>
     <div class="note">{{s4_note}}</div>
@@ -292,7 +289,7 @@ table.t{font-size:19px} .t td,.t th{padding:8px 12px}
 
 <!-- STEP 3 -->
 <section class="slide">
-  <div class="hd"><span class="pno">STEP 3</span><span class="pt">2030년의 새 순부하 계산<small>예: {{exlab}} · {{exsc}}</small></span></div>
+  <div class="hd"><span class="pno">STEP 3</span><span class="pt">2030년 순부하 추정<small>예: {{exlab}} · {{exsc}}</small></span></div>
   <div class="msg">새 순부하 = 기준 순부하 + 수요 증가분 − 태양광 증가분</div>
   <div class="bd">
     <div class="eq">{{s5_eq}}</div>
@@ -307,12 +304,12 @@ table.t{font-size:19px} .t td,.t th{padding:8px 12px}
 
 <!-- STEP 4 -->
 <section class="slide">
-  <div class="hd"><span class="pno">STEP 4</span><span class="pt">최소 순부하 확인 → 출력제어</span></div>
+  <div class="hd"><span class="pno">STEP 4</span><span class="pt">전력수급 제약에 따른 태양광 출력제어 적용</span></div>
   <div class="msg">{{s6_msg}}</div>
   <div class="bd">
     <div class="row f1">
       <div class="card f1"><div class="cb">
-        <div class="sh"><span>KPX ‘전력수급 제약’ 출력제어일의 순부하</span><small style="white-space:nowrap"><b style="color:var(--red)">- - 중앙값 {{nmin}}GW</b></small></div>
+        <div class="sh"><span>KPX 전력수급 제약에 따른 출력제어 발생일과 해당일의 순부하 최저치 확인</span><small style="white-space:nowrap"><b style="color:var(--red)">- - 중앙값 {{nmin}}GW</b></small></div>
         <div class="cv"><canvas id="cKpx" role="img" aria-label="KPX 전력수급 제약 출력제어일별 순부하 최저"></canvas></div>
       </div></div>
       <div class="card" style="width:470px"><div class="cb">
@@ -355,17 +352,11 @@ table.t{font-size:19px} .t td,.t th{padding:8px 12px}
   <div class="hd"><span class="pno">STEP 6</span><span class="pt">모든 시간을 계산해 평균 → 결과</span></div>
   <div class="msg">{{s8_msg}}</div>
   <div class="bd">
-    <div class="row f1">
-      <div class="card f1"><div class="cb">
-        <div class="sh"><span>연평균 SMP: 실적과 시나리오</span><small>원/kWh</small></div>
-        <div class="cv"><canvas id="cRes" role="img" aria-label="2022~2025 연평균 SMP 실적과 2026~2030 시나리오 4개"></canvas></div>
-      </div></div>
-      <div class="card" style="width:520px"><div class="cb">
-        <div class="sh"><span>2030년 시나리오별 결과</span></div>
-        <table class="t calc"><thead><tr><th>시나리오</th><th class="r">연평균</th><th class="r">낮 10~17시</th><th class="r">출력제어</th></tr></thead><tbody>{{s8_rows}}</tbody></table>
-        <div class="bx" style="margin-top:auto">{{s8_box}}</div>
-      </div></div>
-    </div>
+    <div class="card f1"><div class="cb">
+      <div class="sh"><span>전력수요 시나리오와 연평균 SMP</span><small>위: 한전 판매량(TWh) · 아래: SMP(원/kWh)</small></div>
+      <div class="cv" style="flex:0 0 165px"><canvas id="mDemR" role="img" aria-label="전력수요 실적과 추세·전기본 시나리오"></canvas></div>
+      <div class="cv f1"><canvas id="mSmpR" role="img" aria-label="연평균 SMP 실적과 시나리오 4개"></canvas></div>
+    </div></div>
     <div class="note">{{s8_note}}</div>
   </div>
   <div class="ft"><span class="pg"></span></div>
@@ -397,6 +388,30 @@ table.t{font-size:19px} .t td,.t th{padding:8px 12px}
   <div class="ft"><span class="pg"></span></div>
 </section>
 
+<!-- 참조: 예시 자료 -->
+<section class="slide appx" id="appxEx">
+  <div class="hd"><span class="pno">참조</span><span class="pt">예시 시간의 기준 기간 실적<small>{{exlab}}</small></span><button type="button" class="lk axback" style="margin-left:auto">◀ STEP 3로 돌아가기</button></div>
+  <div class="msg">{{s3_msg}}</div>
+  <div class="bd">
+    <div class="row f1">
+      <div class="card f1"><div class="cb">
+        <table class="t calc"><thead><tr><th>항목</th><th class="r">GW</th><th>계산·출처</th></tr></thead><tbody>{{s3_rows}}</tbody></table>
+      </div></div>
+      <div class="card" style="width:440px"><div class="cb">
+        <div class="sh"><span>왜 세 가지 값을 만드나</span></div>
+        <ul class="d">
+          <li><b>총수요</b>: 수요가 늘면 시장 밖 태양광이 쓰는 몫까지 같이 늘어나므로, 증가율을 곱할 바탕</li>
+          <li><b>태양광 합계</b>: 설비가 늘면 시장 안·밖 태양광 출력이 모두 같은 배율로 늘어난다고 봄</li>
+          <li><b>순부하</b>: SMP를 찾을 때 쓰는 값</li>
+        </ul>
+        <div class="bx" style="margin-top:auto">이 계산을 기준 기간 <b>{{nR}}시간</b> 모두에 대해 똑같이 함</div>
+      </div></div>
+    </div>
+    <div class="note">※ 시장 외 태양광 = 한전 PPA·자가용 태양광(KPX 추정) · 날씨는 기준 기간과 같다고 가정(시간별 태양광 출력 모양을 그대로 씀)</div>
+  </div>
+  <div class="ft"><span class="pg"></span></div>
+</section>
+
 <!--/MS-->
 </div></div>
 
@@ -410,7 +425,7 @@ table.t{font-size:19px} .t td,.t th{padding:8px 12px}
 
 <script>
 /* ===== 덱 제어 (수정 불필요) ===== */
-const slides=[...document.querySelectorAll('.slide')],stage=document.getElementById('stage'),sel=document.getElementById('sel');
+const slides=[...document.querySelectorAll('.slide:not(.appx)')],stage=document.getElementById('stage'),sel=document.getElementById('sel');
 let cur=0;
 function fit(){stage.style.transform=`scale(${Math.min((innerWidth-40)/1280,(innerHeight-56-24)/720)})`}
 addEventListener('resize',fit);fit();
@@ -493,18 +508,53 @@ mk('cBand',{type:'bar',data:{labels:D.nlb.map(b=>b[0]),datasets:[{label:'평균 
   options:{animation:false,plugins:{legend:{display:false},tooltip:Object.assign({filter:c=>c.datasetIndex===0,callbacks:{label:c=>{const r=E.nb[c.dataIndex];return `${+r[2].slice(5,7)}/${+r[2].slice(8)} ${r[3]}~${r[3]+1}시 · 순부하 ${f1(r[0])}GW · SMP ${f1(r[1])}원`}}},tip)},
    scales:{x:ax({min:20,max:100,title:{display:true,text:'순부하 (GW)',font:big}}),y:ax({min:0,max:250,title:{display:true,text:'SMP (원/kWh)',font:big},ticks:{font:big,stepSize:50}})}},plugins:[vl]})}
 
-/* STEP 6: 결과 */
-{const P=D.res,YS=Object.keys(D.smpy).map(Number),YF=Object.keys(P.lin_t).map(Number),L=[...YS,...YF];
- const S=[['cg_t','Upside·추세',C.ci,[]],['lin_t','Base·추세',C.blue,[6,4]],['cg_p','Upside·전기본',C.slateD,[]],['lin_p','Base·전기본',C.navy,[6,4]]];
- const ds=[{label:'실적',data:L.map(y=>D.smpy[y]??(y===YF[0]?D.act:null)),borderColor:C.ink,backgroundColor:C.ink,borderWidth:3,pointRadius:5,spanGaps:false}];
- S.forEach(([k,n,c,dash])=>ds.push({label:n,data:L.map(y=>y<YF[0]?null:P[k][y].all),borderColor:c,backgroundColor:c,borderDash:dash,borderWidth:3,pointRadius:4}));
- const endL={id:'endL',afterDatasetsDraw(ch){const ctx=ch.ctx;ctx.save();ctx.font='700 17px '+FONT;ctx.textAlign='left';ctx.textBaseline='middle';
-  const pts=ch.data.datasets.map((d,i)=>{if(!i)return null;const m=ch.getDatasetMeta(i);if(m.hidden)return null;const e=m.data[m.data.length-1];return {y:e.y,x:e.x,t:d.label+' '+f1(d.data[d.data.length-1]),c:d.borderColor}}).filter(Boolean).sort((a,b)=>a.y-b.y);
-  for(let i=1;i<pts.length;i++)if(pts[i].y-pts[i-1].y<20)pts[i].y=pts[i-1].y+20;
+/* 공통: 연도별 선 + 끝값 레이블 */
+const YW=64;
+const endLbl={id:'endLbl',afterDatasetsDraw(ch){const ctx=ch.ctx;ctx.save();ctx.font='700 16px '+FONT;ctx.textAlign='left';ctx.textBaseline='middle';
+  const pts=ch.data.datasets.map((d,i)=>{if(d.noEnd)return null;const m=ch.getDatasetMeta(i);if(m.hidden)return null;let k=d.data.length-1;while(k>=0&&d.data[k]==null)k--;if(k<0)return null;const e=m.data[k];return {y:e.y,x:e.x,t:(d.tag||d.label)+' '+f1(d.data[k]),c:d.borderColor}}).filter(Boolean).sort((a,b)=>a.y-b.y);
+  for(let i=1;i<pts.length;i++)if(pts[i].y-pts[i-1].y<19)pts[i].y=pts[i-1].y+19;
   pts.forEach(p=>{ctx.fillStyle=p.c;ctx.fillText(p.t,p.x+10,p.y)});ctx.restore()}};
- mk('cRes',{type:'line',data:{labels:L.map(y=>y===YF[0]?'기준':String(y)),datasets:ds},
-  options:{layout:{padding:{right:175,top:24,left:6}},plugins:{legend:{display:false},vLabel:{on:true,only:[0],size:16,fmt:v=>f1(v)},tooltip:Object.assign({callbacks:{label:c=>c.raw==null?null:`${c.dataset.label} ${f1(c.raw)}원`}},tip)},
-   scales:{x:{offset:true,grid:noGrid,ticks:{font:big,autoSkip:false,maxRotation:0}},y:ax({min:80,max:220,ticks:{font:big,stepSize:20}})}},plugins:[endL]})}
+const yrs=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
+const line=(label,data,c,dash,o={})=>Object.assign({label,data,borderColor:c,backgroundColor:c,borderDash:dash||[],borderWidth:3,pointRadius:4,spanGaps:false},o);
+
+/* STEP 2: 태양광 설비 */
+{const CP=D.capd,Y=yrs(2022,2030),lastA=Math.max(...Object.keys(CP.act).map(Number));
+ const proj=k=>Y.map(y=>y<lastA?null:CP[k][y]??null);
+ mk('mCap',{type:'line',data:{labels:Y.map(String),datasets:[
+  line('실적',Y.map(y=>CP.act[y]??null),C.ink,[],{noEnd:true}),
+  line('Upside',proj('cg'),C.ci,[]),line('Base',proj('lin'),C.slateD,[6,4])]},
+  options:{layout:{padding:{right:110,top:8}},plugins:{legend:{display:false},vLabel:{on:true,only:[0],size:15,fmt:v=>f1(v)},tooltip:Object.assign({callbacks:{label:c=>c.raw==null?null:`${c.dataset.label} ${f1(c.raw)}GW`}},tip)},
+   scales:{x:{grid:noGrid,ticks:{font:{size:16}}},y:ax({min:0,max:65,ticks:{font:big,stepSize:10}})}},plugins:[endLbl]})}
+
+/* STEP 2: 전력수요 */
+const DM=D.demd,DY=yrs(2022,2030),dLast=Math.max(...Object.keys(DM.act).map(Number));
+const demSets=()=>[line('실적',DY.map(y=>DM.act[y]??null),C.ink,[],{noEnd:true}),
+  line('전기본',DY.map(y=>y<dLast?null:DM.p[y]??null),C.red,[6,4]),line('추세',DY.map(y=>y<dLast?null:DM.t[y]??null),C.navy,[])];
+mk('mDem',{type:'line',data:{labels:DY.map(String),datasets:demSets()},
+ options:{layout:{padding:{right:110,top:8}},plugins:{legend:{display:false},vLabel:{on:true,only:[0],size:15,fmt:v=>f1(v)},tooltip:Object.assign({callbacks:{label:c=>c.raw==null?null:`${c.dataset.label} ${f1(c.raw)}TWh`}},tip)},
+  scales:{x:{grid:noGrid,ticks:{font:{size:16}}},y:ax({min:520,max:620,ticks:{font:big,stepSize:20}})}},plugins:[endLbl]});
+
+/* STEP 6: 수요(위) + SMP(아래), 같은 연도 축 */
+{const P=D.res,Y=yrs(2022,2030),Y0=Math.min(...Object.keys(P.lin_t).map(Number));
+ const fit={afterFit:a=>{a.width=YW}};
+ mk('mDemR',{type:'line',data:{labels:Y.map(String),datasets:demSets()},
+  options:{layout:{padding:{right:170,top:6}},plugins:{legend:{display:false},tooltip:Object.assign({callbacks:{label:c=>c.raw==null?null:`수요 ${c.dataset.label} ${f1(c.raw)}TWh`}},tip)},
+   scales:{x:{display:false},y:Object.assign(ax({min:520,max:620,ticks:{font:{size:15},stepSize:25},title:{display:true,text:'수요(TWh)',font:{size:15}}}),fit)}},plugins:[endLbl]});
+ const S=[['cg_t','Upside·추세',C.ci,[]],['lin_t','Base·추세',C.blue,[6,4]],['cg_p','Upside·전기본',C.slateD,[]],['lin_p','Base·전기본',C.navy,[6,4]]];
+ const ds=[line('실적',Y.map(y=>D.smpy[y]??(y===Y0?D.act:null)),C.ink,[],{noEnd:true,pointRadius:5})];
+ S.forEach(([k,n,c,dash])=>ds.push(line(n,Y.map(y=>y<Y0?null:P[k][y].all),c,dash)));
+ mk('mSmpR',{type:'line',data:{labels:Y.map(y=>y===Y0?['2026','(기준)']:String(y)),datasets:ds},
+  options:{layout:{padding:{right:170,top:24}},plugins:{legend:{display:false},vLabel:{on:true,only:[0],size:16,fmt:v=>f1(v)},tooltip:Object.assign({callbacks:{label:c=>c.raw==null?null:`SMP ${c.dataset.label} ${f1(c.raw)}원`}},tip)},
+   scales:{x:{offset:false,grid:noGrid,ticks:{font:big,maxRotation:0}},y:Object.assign(ax({min:80,max:220,ticks:{font:{size:15},stepSize:40},title:{display:true,text:'SMP(원/kWh)',font:{size:15}}}),fit)}},plugins:[endLbl]})}
+
+/* 참조 장(예시 자료): STEP 3의 '예시 자료 보기'로 열고 '돌아가기'로 닫음 */
+{const ap=document.getElementById('appxEx');if(ap){let back=0;
+ const open=e=>{e.preventDefault();back=cur;ap.classList.add('on')};
+ const close=()=>{ap.classList.remove('on');go(back)};
+ document.querySelectorAll('a.ax[href="#appxEx"]').forEach(a=>a.addEventListener('click',open));
+ ap.querySelector('.axback').addEventListener('click',close);
+ addEventListener('keydown',e=>{if(e.key==='Escape'&&ap.classList.contains('on'))close()},true);
+ const _go=go;go=function(n){ap.classList.remove('on');_go(n)};}}
 
 /* 점검: 월별 재현 */
 {const M=Object.keys(D.rep);
