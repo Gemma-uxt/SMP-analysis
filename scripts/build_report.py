@@ -364,15 +364,15 @@ def build_mini(sc, updated, end):
     B = sc["base"]
     T = dict(end=end, updated=updated, blab=B["lab"], gas=f"{B['gas']:,}", nR=f"{sc['nR']:,}", exlab=exlab, exday=f"{d_.month}월 {d_.day}일", exsc=f"{NM[E['sc']]} {tg}년", nmin=f1(kp["med"]))
     v = [P[c][tg]["all"] for c in NM]
-    T["s1_msg"] = (f"{tg}년 연평균 SMP는 시나리오에 따라 <span class=\"em\">{f1(min(v))}~{f1(max(v))}원</span> "
-                   f"(기준 기간 {f1(act)}원) — 수요 증가 속도가 방향을 가름")
+    T["s1_msg"] = (f"{tg}년 연평균 SMP <span class=\"em\">{f1(min(v))}~{f1(max(v))}원</span> "
+                   f"(현재 {f1(act)}원) — 수요에 따라 SMP 변화 예상")
     k = ""
     for c in ("cg_t", "lin_t", "cg_p", "lin_p"):
         r = P[c][tg]; dv = r["all"] - act
         k += (f'<div class="kc{"" if c.endswith("_t") else " g"}"><div class="n">{NM[c]}</div><div class="v">{f1(r["all"])}<small>원</small></div>'
               f'<div class="d">기준 대비 <b>{"+" if dv > 0 else "−"}{f1(abs(dv))}원</b> · 출력제어 {f2(r["curTWh"])}TWh</div></div>')
     T["s1_kpi"] = k
-    steps = [("STEP 1", "기준 기간 실적", f"'25년 하반기~'26년 상반기 {sc['nR']:,}시간의 수요·태양광·SMP"),
+    steps = [("STEP 1", "기준 기간 실적", f"'25년 하반기~'26년 상반기 {sc['nR']:,}시간 실적"),
              ("STEP 2", f"{tg}년 배율", "태양광 설비·수요가 기준 기간의 몇 배인지"),
              ("STEP 3", "새 순부하", "기준 순부하 + 수요 증가 − 태양광 증가"),
              ("STEP 4", "출력제어 적용", f"순부하가 최소 {f1(kp['med'])}GW 밑이면 그만큼 태양광 출력제어"),
@@ -380,13 +380,17 @@ def build_mini(sc, updated, end):
              ("STEP 6", "평균", "모든 시간 평균 = 연평균 SMP")]
     T["s1_steps"] = "".join(f'<div class="vs"><span class="no">{a}</span><span class="tx2"><span class="tt">{b}</span><span class="ds">{c}</span></span></div>' for a, b, c in steps)
     sg = lambda x: ("+" if x > 0 else "−") + f1(abs(x))
-    T["s1_tbl"] = (f'<tr class="sum"><td>기준 기간<span class="s">\'25년 하반기~\'26년 상반기</span></td><td class="r"><b>{f1(act)}</b></td><td class="r">−</td><td class="r">−</td></tr>'
-                   + "".join(f'<tr><td class="rh">{NM[c]}</td><td class="r"><b>{f1(P[c][tg]["all"])}</b></td><td class="r">{sg(P[c][tg]["all"] - act)}</td>'
+    capD = {"cg": f"태양광 매년 +{f1(sc['cagr'])}%", "lin": f"태양광 매년 +{f1(sc['add'])}GW"}
+    demD = {"t": f"수요 매년 +{sc['dg']['t']['raw'] * 100:.2f}%", "p": f"수요 매년 +{sc['dg']['p']['raw'] * 100:.2f}%"}
+    scn = lambda c: f'{NM[c]}<span class="s">{capD[c.split("_")[0]]} · {demD[c.split("_")[1]]}</span>'
+    T["s1_tbl"] = (f'<tr class="sum"><td>현재 (기준 기간 실적)<span class="s">\'25년 하반기~\'26년 상반기 평균</span></td><td class="r"><b>{f1(act)}</b></td><td class="r">−</td><td class="r">−</td></tr>'
+                   + "".join(f'<tr><td class="rh">{scn(c)}</td><td class="r"><b>{f1(P[c][tg]["all"])}</b></td><td class="r">{sg(P[c][tg]["all"] - act)}</td>'
                              f'<td class="r">{f2(P[c][tg]["curTWh"])}TWh</td></tr>' for c in ("cg_t", "lin_t", "cg_p", "lin_p")))
     T["s1_base"] = (f"기준 기간: <b>'25년 하반기~'26년 상반기</b>({B['lab']}) 실적 — 2026년 하반기 LNG 급등 전 1년"
                     f" (LNG 연평균 {B['gas']:,}원/GJ)")
-    T["s1_note"] = ("※ 시나리오 = 전력수요 2개(추세: 최근 판매량 추세 · 전기본: 11차 전력수급기본계획) × 태양광 설비 2개(Base: 매년 같은 양 증가 · Upside: 매년 같은 비율 증가)"
-                    " · 출력제어 = 2030년 한 해 태양광 출력제어량")
+    T["s1_note"] = (f"※ 시나리오 이름 = 태양광 설비·전력수요 · <b>Base</b>: 태양광이 최근 3년처럼 매년 같은 양(+{f1(sc['add'])}GW) 증가 · "
+                    f"<b>Upside</b>: 매년 같은 비율(+{f1(sc['cagr'])}%) 증가 · <b>추세</b>: 수요가 최근 3년 판매량 추세대로 · "
+                    "<b>전기본</b>: 수요가 11차 전력수급기본계획대로 · 출력제어 = 2030년 한 해 태양광 출력제어량")
     lo, hi = sc["nlb"][0], sc["nlb"][-1]
     T["s2_msg"] = (f"기준 기간 순부하 {lo[0]}GW 시간의 SMP는 평균 <span class=\"em\">{round(lo[1])}원</span>, "
                    f"{hi[0]}GW 시간은 {round(hi[1])}원 — 이 관계로 미래 SMP를 추정")
@@ -444,7 +448,7 @@ def build_mini(sc, updated, end):
                            f'<td class="r">{f2(P[c][tg]["curTWh"])}TWh<span class="s">태양광의 {f1(P[c][tg]["curPct"])}%</span></td></tr>' for c in ("cg_t", "lin_t", "cg_p", "lin_p"))
     T["s8_box"] = (f"추세 수요면 태양광 효과로 SMP 하락, 전기본 수요면 수요 증가 효과가 더 커서 상승 · "
                    f"{f1(kp['med'])}GW 밑으로 남는 전기는 출력제어")
-    T["s8_note"] = (f"※ 2022~2025년 = 한전 결산 연평균 SMP · 기준 = {B['lab']} 실적 평균 · 시나리오 연평균 = 기준 기간 {sc['nR']:,}시간 평균 · 원/kWh")
+    T["s8_note"] = (f"※ Base/Upside = 태양광 매년 +{f1(sc['add'])}GW / +{f1(sc['cagr'])}% · 추세/전기본 = 수요 매년 +{sc['dg']['t']['raw'] * 100:.2f}% / +{sc['dg']['p']['raw'] * 100:.2f}% · 2022~2025년 = 한전 결산 연평균 SMP · 기준 = {B['lab']} 실적 평균 · 시나리오 연평균 = 기준 기간 {sc['nR']:,}시간 평균 · 원/kWh")
     T["s9_msg"] = f"같은 방법으로 기준 기간을 다시 계산하면 월평균 SMP 오차 <span class=\"em\">±{f1(sc['err'])}원</span> 이내"
     DH = DGR.get("hist", {}); hy = sorted(int(y) for y in DH if y.isdigit())
     demd = {"act": {y: DH[str(y)] for y in hy}}
