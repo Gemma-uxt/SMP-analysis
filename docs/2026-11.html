@@ -270,7 +270,7 @@ section[data-sc] #scK .kpi .k2{font-size:32px} section[data-sc] #scK .kpi{paddin
     <h1>2026년 11월<br><span class="b">전력시장 검토 결과</span></h1>
     <div class="sub">핵심 요약 · 시간대별 SMP · 수요 변화 · 발전가격 stack 변화 · 원별 발전량 · 참고: 중장기 태양광 시나리오</div>
     <div class="pills"><span>확정 · 11.1~11.30 실적</span><span>비교: 전년 11.1~11.30 · 2026년 10월</span><span>근거: KPX·한국가스공사·Open-Meteo</span></div>
-    <div class="note" style="margin-top:16px">자동 작성 2026-12-01 17:56</div>
+    <div class="note" style="margin-top:16px">자동 작성 2026-12-01 18:00</div>
   </div>
   <div class="rt">
     <svg viewBox="0 0 560 520" aria-label="발전가격 stack과 SMP 결정 일러스트">
@@ -304,7 +304,7 @@ section[data-sc] #scK .kpi .k2{font-size:32px} section[data-sc] #scK .kpi{paddin
     <h1>태양광 확대 시<br><span class="b">SMP 전망</span></h1>
     <div class="sub">① 태양광 발전량 추정 방법 · ② 추정 결과: SMP 영향</div>
     <div class="pills"><span>기준: 올해 1.1~11.30 실적</span><span>2030년까지 · 시나리오 4개(수요 2 × 설비 2)</span></div>
-    <div class="note" style="margin-top:16px">자동 작성 2026-12-01 17:56</div>
+    <div class="note" style="margin-top:16px">자동 작성 2026-12-01 18:00</div>
   </div>
   <div class="rt">
     <svg viewBox="0 0 560 520" aria-label="태양광 설비 증가와 SMP 일러스트">
@@ -891,7 +891,7 @@ mk('mDem',{type:'line',data:{labels:DY.map(String),datasets:demSets()},
    scales:{x:{offset:false,grid:noGrid,ticks:{font:big,maxRotation:0}},y:Object.assign(ax({min:90,max:210,ticks:{font:{size:15},stepSize:30},title:{display:true,text:'SMP(원/kWh)',font:{size:15}}}),fit)}},plugins:[endLbl]});
  const box=document.getElementById('mOpt');
  const apply=()=>{const on=[...box.querySelectorAll('input:checked')].map(x=>x.value);[cD,cS].forEach(ch=>{ch.data.datasets.forEach((d,i)=>ch.setDatasetVisibility(i,!d.dk||on.includes(d.dk)));ch.update()})};
- box.addEventListener('change',apply);
+ box.addEventListener('change',e=>{box.querySelectorAll('input').forEach(x=>x.checked=(x===e.target));apply()});
  document.getElementById('mAll').addEventListener('click',()=>{box.querySelectorAll('input').forEach(x=>x.checked=true);apply()});
  apply();}
 

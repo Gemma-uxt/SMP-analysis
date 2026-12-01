@@ -207,7 +207,7 @@ a.ax{font-size:16px;font-weight:700;color:var(--ci);text-decoration:none;white-s
     <h1>태양광 확대 시<br><span class="b">SMP 전망</span></h1>
     <div class="sub">2030년 SMP를 어떻게 추정했는지 한 단계씩 따라가기</div>
     <div class="pills"><span>기준 기간 2025.7~2026.6 · 8,760시간</span><span>2030년까지 · 시나리오 4개</span></div>
-    <div class="note" style="margin-top:16px">자동 작성 2026-12-01 17:56</div>
+    <div class="note" style="margin-top:16px">자동 작성 2026-12-01 18:00</div>
   </div>
   <div class="rt">
     <svg viewBox="0 0 560 520" aria-label="태양광 설비 증가와 SMP 일러스트">
@@ -522,7 +522,7 @@ mk('mDem',{type:'line',data:{labels:DY.map(String),datasets:demSets()},
    scales:{x:{offset:false,grid:noGrid,ticks:{font:big,maxRotation:0}},y:Object.assign(ax({min:90,max:210,ticks:{font:{size:15},stepSize:30},title:{display:true,text:'SMP(원/kWh)',font:{size:15}}}),fit)}},plugins:[endLbl]});
  const box=document.getElementById('mOpt');
  const apply=()=>{const on=[...box.querySelectorAll('input:checked')].map(x=>x.value);[cD,cS].forEach(ch=>{ch.data.datasets.forEach((d,i)=>ch.setDatasetVisibility(i,!d.dk||on.includes(d.dk)));ch.update()})};
- box.addEventListener('change',apply);
+ box.addEventListener('change',e=>{box.querySelectorAll('input').forEach(x=>x.checked=(x===e.target));apply()});
  document.getElementById('mAll').addEventListener('click',()=>{box.querySelectorAll('input').forEach(x=>x.checked=true);apply()});
  apply();}
 

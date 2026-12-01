@@ -522,7 +522,7 @@ mk('mDem',{type:'line',data:{labels:DY.map(String),datasets:demSets()},
    scales:{x:{offset:false,grid:noGrid,ticks:{font:big,maxRotation:0}},y:Object.assign(ax({min:90,max:210,ticks:{font:{size:15},stepSize:30},title:{display:true,text:'SMP(원/kWh)',font:{size:15}}}),fit)}},plugins:[endLbl]});
  const box=document.getElementById('mOpt');
  const apply=()=>{const on=[...box.querySelectorAll('input:checked')].map(x=>x.value);[cD,cS].forEach(ch=>{ch.data.datasets.forEach((d,i)=>ch.setDatasetVisibility(i,!d.dk||on.includes(d.dk)));ch.update()})};
- box.addEventListener('change',apply);
+ box.addEventListener('change',e=>{box.querySelectorAll('input').forEach(x=>x.checked=(x===e.target));apply()});
  document.getElementById('mAll').addEventListener('click',()=>{box.querySelectorAll('input').forEach(x=>x.checked=true);apply()});
  apply();}
 
