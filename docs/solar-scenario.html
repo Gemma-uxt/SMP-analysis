@@ -207,7 +207,7 @@ a.ax{font-size:16px;font-weight:700;color:var(--ci);text-decoration:none;white-s
     <h1>태양광 확대 시<br><span class="b">SMP 전망</span></h1>
     <div class="sub">2030년 SMP를 어떻게 추정했는지 한 단계씩 따라가기</div>
     <div class="pills"><span>기준 기간 2025.7~2026.6 · 8,760시간</span><span>2030년까지 · 시나리오 4개</span></div>
-    <div class="note" style="margin-top:16px">자동 작성 2026-12-01 18:00</div>
+    <div class="note" style="margin-top:16px">자동 작성 2026-12-01 18:02</div>
   </div>
   <div class="rt">
     <svg viewBox="0 0 560 520" aria-label="태양광 설비 증가와 SMP 일러스트">
@@ -361,7 +361,7 @@ a.ax{font-size:16px;font-weight:700;color:var(--ci);text-decoration:none;white-s
         </ul>
       </div></div>
     </div>
-    <div class="note">※ Base/Upside = 태양광 매년 +3.3GW / +13.6% · 추세/전기본 = 수요 매년 +0.09% / +1.85% · 2022~2025년 = 한전 결산 연평균 SMP · 기준 = 2025.7~2026.6 실적 평균 · 시나리오 연평균 = 기준 기간 8,760시간 평균 · 원/kWh</div>
+    <div class="note">※ Base/Upside = 태양광 매년 +3.3GW / +13.6% · 추세/전기본 = 수요 매년 +0.09% / +1.85% · 2025년 = 한전 결산 연평균 SMP · 기준 = 2025.7~2026.6 실적 평균 · 시나리오 연평균 = 기준 기간 8,760시간 평균 · 원/kWh</div>
   </div>
   <div class="ft"><span class="pg"></span></div>
 </section>
@@ -502,24 +502,24 @@ const line=(label,data,c,dash,o={})=>Object.assign({label,data,borderColor:c,bac
 
 /* STEP 2: 전력수요 */
 const DM=D.demd,DY=yrs(2022,2030),dLast=Math.max(...Object.keys(DM.act).map(Number));
-const demSets=()=>[line('실적',DY.map(y=>DM.act[y]??null),C.ink,[],{noEnd:true}),
-  line('전기본',DY.map(y=>y<dLast?null:DM.p[y]??null),C.red,[6,4],{dk:'p'}),line('추세',DY.map(y=>y<dLast?null:DM.t[y]??null),C.navy,[],{dk:'t'})];
+const demSets=(YY=DY)=>[line('실적',YY.map(y=>DM.act[y]??null),C.ink,[],{noEnd:true}),
+  line('전기본',YY.map(y=>y<dLast?null:DM.p[y]??null),C.red,[6,4],{dk:'p'}),line('추세',YY.map(y=>y<dLast?null:DM.t[y]??null),C.navy,[],{dk:'t'})];
 mk('mDem',{type:'line',data:{labels:DY.map(String),datasets:demSets()},
  options:{layout:{padding:{right:110,top:8}},plugins:{legend:{display:false},vLabel:{on:true,only:[0],size:15,fmt:v=>f1(v)},tooltip:Object.assign({callbacks:{label:c=>c.raw==null?null:`${c.dataset.label} ${f1(c.raw)}TWh`}},tip)},
   scales:{x:{grid:noGrid,ticks:{font:{size:16}}},y:ax({min:520,max:620,ticks:{font:big,stepSize:20}})}},plugins:[endLbl]});
 
 /* STEP 6: 수요(위) + SMP(아래), 같은 연도 축 */
-{const P=D.res,Y=yrs(2022,2030),Y0=Math.min(...Object.keys(P.lin_t).map(Number));
+{const P=D.res,Y=yrs(2025,2030),Y0=Math.min(...Object.keys(P.lin_t).map(Number));
  const fit={afterFit:a=>{a.width=YW}};
- const cD=mk('mDemR',{type:'line',data:{labels:Y.map(String),datasets:demSets()},
+ const cD=mk('mDemR',{type:'line',data:{labels:Y.map(String),datasets:demSets(Y)},
   options:{layout:{padding:{right:170,top:6}},plugins:{legend:{display:false},tooltip:Object.assign({callbacks:{label:c=>c.raw==null?null:`수요 ${c.dataset.label} ${f1(c.raw)}TWh`}},tip)},
-   scales:{x:{display:false},y:Object.assign(ax({min:520,max:620,ticks:{font:{size:15},stepSize:50},title:{display:true,text:'수요(TWh)',font:{size:15}}}),fit)}},plugins:[endLbl]});
+   scales:{x:{display:false},y:Object.assign(ax({min:540,max:610,ticks:{font:{size:15},stepSize:30},title:{display:true,text:'수요(TWh)',font:{size:15}}}),fit)}},plugins:[endLbl]});
  const S=[['cg_t','Upside·추세',C.ci,[]],['lin_t','Base·추세',C.blue,[6,4]],['cg_p','Upside·전기본',C.slateD,[]],['lin_p','Base·전기본',C.navy,[6,4]]];
  const ds=[line('실적',Y.map(y=>D.smpy[y]??(y===Y0?D.act:null)),C.ink,[],{noEnd:true,pointRadius:5})];
  S.forEach(([k,n,c,dash])=>ds.push(line(n,Y.map(y=>y<Y0?null:P[k][y].all),c,dash,{dk:k.slice(-1)})));
  const cS=mk('mSmpR',{type:'line',data:{labels:Y.map(y=>y===Y0?['2026','(기준)']:String(y)),datasets:ds},
   options:{layout:{padding:{right:170,top:24,bottom:4}},plugins:{legend:{display:false},vLabel:{on:true,only:[0],size:16,fmt:v=>f1(v)},tooltip:Object.assign({callbacks:{label:c=>c.raw==null?null:`SMP ${c.dataset.label} ${f1(c.raw)}원`}},tip)},
-   scales:{x:{offset:false,grid:noGrid,ticks:{font:big,maxRotation:0}},y:Object.assign(ax({min:90,max:210,ticks:{font:{size:15},stepSize:30},title:{display:true,text:'SMP(원/kWh)',font:{size:15}}}),fit)}},plugins:[endLbl]});
+   scales:{x:{offset:false,grid:noGrid,ticks:{font:big,maxRotation:0}},y:Object.assign(ax({min:100,max:116,ticks:{font:{size:15},stepSize:4},title:{display:true,text:'SMP(원/kWh)',font:{size:15}}}),fit)}},plugins:[endLbl]});
  const box=document.getElementById('mOpt');
  const apply=()=>{const on=[...box.querySelectorAll('input:checked')].map(x=>x.value);[cD,cS].forEach(ch=>{ch.data.datasets.forEach((d,i)=>ch.setDatasetVisibility(i,!d.dk||on.includes(d.dk)));ch.update()})};
  box.addEventListener('change',e=>{box.querySelectorAll('input').forEach(x=>x.checked=(x===e.target));apply()});
