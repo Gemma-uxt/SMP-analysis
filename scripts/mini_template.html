@@ -181,6 +181,12 @@ section.appx{display:none!important}
 section.appx.on{display:flex!important;position:absolute;inset:0;z-index:20;background:#fff;box-shadow:0 2px 14px rgba(15,30,50,.18)}
 a.ax{font-size:16px;font-weight:700;color:var(--ci);text-decoration:none;white-space:nowrap} a.ax:hover{text-decoration:underline}
 .axback{font-size:16px;font-weight:700;padding:5px 14px;border:1px solid var(--navy);background:#fff;color:var(--navy);cursor:pointer}
+
+.t.mx4{table-layout:fixed} .t.mx4 th{text-align:center;vertical-align:middle;line-height:1.3} .t.mx4 th.cx{width:30%;font-size:16px}
+.t.mx4 th .s,.t.mx4 td .s{display:block;font-size:15px;font-weight:500;opacity:.85}
+.t.mx4 td{text-align:center;vertical-align:middle;padding:12px 10px} .t.mx4 td.rh{text-align:left}
+.t.mx4 td.mx b{display:block;font-size:36px;font-weight:900;color:var(--ink);line-height:1.15}
+.t.mx4 td.mx .dv{display:block;font-size:17px;font-weight:700} .t.mx4 .dv.dn{color:var(--blue-ink)} .t.mx4 .dv.up{color:var(--red)}
 /*/MCSS*/</style>
 </head>
 <body>
@@ -227,8 +233,9 @@ a.ax{font-size:16px;font-weight:700;color:var(--ci);text-decoration:none;white-s
         <div class="vsteps">{{s1_steps}}</div>
       </div></div>
       <div class="card f1"><div class="cb">
-        <div class="sh"><span>2030년 SMP 전망 (시나리오별)</span><small>원/kWh</small></div>
-        <table class="t calc"><thead><tr><th>시나리오</th><th class="r">SMP</th><th class="r" style="white-space:nowrap">현재 대비</th><th class="r">출력제어</th></tr></thead><tbody>{{s1_tbl}}</tbody></table>
+        <div class="sh"><span>2030년 연평균 SMP 전망</span><small>원/kWh</small></div>
+        <table class="t mx4">{{s1_tbl}}</table>
+        <div class="bx" style="margin-top:auto">현재 SMP <b>{{act1}}원</b> — '25년 하반기~'26년 상반기 실적 평균 (기준 기간)</div>
       </div></div>
     </div>
     <div class="note">{{s1_note}}</div>

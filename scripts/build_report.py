@@ -362,7 +362,7 @@ def build_mini(sc, updated, end):
     d_ = date.fromisoformat(E["d"])
     exlab = f"{d_.month}월 {d_.day}일 {E['h']}~{E['h'] + 1}시"
     B = sc["base"]
-    T = dict(end=end, updated=updated, blab=B["lab"], gas=f"{B['gas']:,}", nR=f"{sc['nR']:,}", exlab=exlab, exday=f"{d_.month}월 {d_.day}일", exsc=f"{NM[E['sc']]} {tg}년", nmin=f1(kp["med"]))
+    T = dict(act1=f"{sc['act']:.1f}", end=end, updated=updated, blab=B["lab"], gas=f"{B['gas']:,}", nR=f"{sc['nR']:,}", exlab=exlab, exday=f"{d_.month}월 {d_.day}일", exsc=f"{NM[E['sc']]} {tg}년", nmin=f1(kp["med"]))
     v = [P[c][tg]["all"] for c in NM]
     T["s1_msg"] = (f"{tg}년 연평균 SMP <span class=\"em\">{f1(min(v))}~{f1(max(v))}원</span> "
                    f"(현재 {f1(act)}원) — 수요에 따라 SMP 변화 예상")
@@ -383,9 +383,15 @@ def build_mini(sc, updated, end):
     capD = {"cg": f"태양광 매년 +{f1(sc['cagr'])}%", "lin": f"태양광 매년 +{f1(sc['add'])}GW"}
     demD = {"t": f"수요 매년 +{sc['dg']['t']['raw'] * 100:.2f}%", "p": f"수요 매년 +{sc['dg']['p']['raw'] * 100:.2f}%"}
     scn = lambda c: f'{NM[c]}<span class="s">{capD[c.split("_")[0]]} · {demD[c.split("_")[1]]}</span>'
-    T["s1_tbl"] = (f'<tr class="sum"><td>현재 (기준 기간 실적)<span class="s">\'25년 하반기~\'26년 상반기 평균</span></td><td class="r"><b>{f1(act)}</b></td><td class="r">−</td><td class="r">−</td></tr>'
-                   + "".join(f'<tr><td class="rh">{scn(c)}</td><td class="r"><b>{f1(P[c][tg]["all"])}</b></td><td class="r">{sg(P[c][tg]["all"] - act)}</td>'
-                             f'<td class="r">{f2(P[c][tg]["curTWh"])}TWh</td></tr>' for c in ("cg_t", "lin_t", "cg_p", "lin_p")))
+    def cell(c):
+        r = P[c][tg]
+        return (f'<td class="mx"><b>{f1(r["all"])}</b><span class="dv {"up" if r["all"] > act else "dn"}">현재 대비 {sg(r["all"] - act)}원</span>'
+                f'<span class="s">출력제어 {f2(r["curTWh"])}TWh</span></td>')
+    T["s1_tbl"] = ('<thead><tr><th class="cx">태양광 설비 ＼ 전력수요</th>'
+                   f'<th>추세<span class="s">수요 매년 +{sc["dg"]["t"]["raw"] * 100:.2f}%</span></th>'
+                   f'<th>전기본<span class="s">수요 매년 +{sc["dg"]["p"]["raw"] * 100:.2f}%</span></th></tr></thead><tbody>'
+                   f'<tr><td class="rh">Base<span class="s">태양광 매년 +{f1(sc["add"])}GW<br>{tg}년 {f1(sc["lin_end"][str(tg)])}GW</span></td>{cell("lin_t")}{cell("lin_p")}</tr>'
+                   f'<tr><td class="rh">Upside<span class="s">태양광 매년 +{f1(sc["cagr"])}%<br>{tg}년 {f1(sc["cg_end"][str(tg)])}GW</span></td>{cell("cg_t")}{cell("cg_p")}</tr></tbody>')
     T["s1_base"] = (f"기준 기간: <b>'25년 하반기~'26년 상반기</b>({B['lab']}) 실적 — 2026년 하반기 LNG 급등 전 1년"
                     f" (LNG 연평균 {B['gas']:,}원/GJ)")
     T["s1_note"] = (f"※ 시나리오 이름 = 태양광 설비·전력수요 · <b>Base</b>: 태양광이 최근 3년처럼 매년 같은 양(+{f1(sc['add'])}GW) 증가 · "
