@@ -136,6 +136,7 @@ table.t{width:100%;border-collapse:collapse;font-size:16px;font-variant-numeric:
   .nav{display:none!important} .flow,.pulse{animation:none}
 }
 
+/*MCSS*/
 /* ===== 미니 리포트 전용 (표준 템플릿 위에 추가) ===== */
 .msg{font-size:25px}
 .tx,ul.d>li{font-size:19px} ul.d>li{margin-bottom:6px}
@@ -170,7 +171,7 @@ table.t{font-size:19px} .t td,.t th{padding:8px 12px}
 .eq .op{font-size:40px;font-weight:800;color:var(--ci);align-self:center}
 .eq.sm{justify-content:flex-start;gap:6px;flex-wrap:wrap} .eq.sm .eb{min-width:0;padding:6px 10px} .eq.sm .op{font-size:24px}
 @media print{.eq .eb.hl{-webkit-print-color-adjust:exact}}
-</style>
+/*/MCSS*/</style>
 </head>
 <body>
 <div id="deck"><div id="stage">
@@ -204,6 +205,7 @@ table.t{font-size:19px} .t td,.t th{padding:8px 12px}
   </div>
 </section>
 
+<!--MS-->
 <!-- 요약 -->
 <section class="slide">
   <div class="hd"><span class="pno">요약</span><span class="pt">결론과 계산 순서</span></div>
@@ -395,6 +397,7 @@ table.t{font-size:19px} .t td,.t th{padding:8px 12px}
   <div class="ft"><span class="pg"></span></div>
 </section>
 
+<!--/MS-->
 </div></div>
 
 <nav class="nav">
@@ -449,7 +452,7 @@ const grid={color:C.line,drawTicks:false},noGrid={display:false};
 
 
 
-/* ===== 미니 리포트 차트 ===== */
+/*MJS*//* ===== 미니 리포트 차트 ===== */
 const D=__DATA__;
 const f1=v=>(Math.round(v*10)/10).toFixed(1);
 const big={size:18};
@@ -511,6 +514,7 @@ mk('cBand',{type:'bar',data:{labels:D.nlb.map(b=>b[0]),datasets:[{label:'평균 
   options:{plugins:{legend:{position:'top',align:'end',labels:{font:big}},tooltip:Object.assign({callbacks:{label:c=>`${c.dataset.label} ${f1(c.raw)}원`}},tip)},
    scales:{x:{grid:noGrid,ticks:{font:big}},y:ax({min:60,ticks:{font:big,stepSize:20}})}}})}
 
+/*/MJS*/
 slides.forEach((x,i)=>{const n=x.querySelector('.pno'),t=x.querySelector('.pt');if(i&&t)sel.options[i].text=((n?n.textContent+'. ':'')+t.firstChild.textContent).trim()});
 go(Math.max(0,(parseInt(location.hash.slice(1))||1)-1));
 

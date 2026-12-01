@@ -135,6 +135,7 @@ table.t{width:100%;border-collapse:collapse;font-size:16px;font-variant-numeric:
   .slide:last-child{break-after:auto}
   .nav{display:none!important} .flow,.pulse{animation:none}
 }
+{{mini_css}}
 </style>
 <style>
 /* ---------- 이 보고서 전용 보완 (표준 템플릿 위에 추가) ---------- */
@@ -378,56 +379,7 @@ section[data-sc] #scK .kpi .k2{font-size:32px} section[data-sc] #scK .kpi{paddin
   <div class="ft"><span class="pg"></span></div>
 </section>
 
-<!-- ===================== 참고 1. 태양광 발전량 추정 방법 ===================== -->
-<section class="slide" data-sc>
-  <div class="hd"><span class="pno"><span class="rpt">참고 </span>1</span><span class="pt">태양광 발전량 추정 방법</span></div>
-  <div class="msg">{{sc1_msg}}</div>
-  <div class="bd">
-    <div class="card f1"><div class="cb">
-      <table class="t mt"><thead><tr><th style="width:180px">구분</th><th style="width:280px">추정 방법</th><th>시나리오 ①</th><th>시나리오 ②</th></tr></thead><tbody>{{sc1_tbl}}</tbody></table>
-    </div></div>
-    <div class="note">{{sc1_note}}</div>
-  </div>
-  <div class="ft"><span class="pg"></span></div>
-</section>
-
-<!-- ===================== 참고 2. 최소발전량 근거 ===================== -->
-<section class="slide appx" id="appxMin" data-sc data-appx>
-  <div class="hd"><span class="pno">참조</span><span class="pt">최소발전량 설정 근거</span><button type="button" class="lk axback" style="margin-left:auto">◀ 표로 돌아가기</button></div>
-  <div class="msg">{{sc2_msg}}</div>
-  <div class="bd">
-    <div class="row f1">
-      <div class="card f1"><div class="cb">
-        <div class="sh"><span>KPX 수급 출력제어일의 순부하 최저</span><small><b style="color:var(--red)">- - 중앙값 {{nmin}}GW</b> · GW</small></div>
-        <div class="cv"><canvas id="cMin" role="img" aria-label="KPX 전력수급 제약 출력제어일별 순부하 최저값과 중앙값"></canvas></div>
-      </div></div>
-      <div class="card" style="width:560px"><div class="cb">
-        <table class="t mt"><thead><tr><th>원별</th><th class="r" style="white-space:nowrap">{{sc2_h}}</th><th>운전 사유</th></tr></thead><tbody>{{sc2_rows}}</tbody></table>
-        <div class="bx r" style="margin-top:auto">{{sc2_box}}</div>
-      </div></div>
-    </div>
-    <div class="note">{{sc2_note}}</div>
-  </div>
-  <div class="ft"><span class="pg"></span></div>
-</section>
-
-<!-- ===================== 참고 3. 추정 결과 ===================== -->
-<section class="slide" data-sc>
-  <div class="hd"><span class="pno"><span class="rpt">참고 </span>2</span><span class="pt">추정 결과: SMP 영향<small>2030년</small></span>
-    <div class="opts" id="scOpt" role="group" aria-label="시나리오 선택">
-      <span class="og">수요</span><label><input type="checkbox" data-g="d" value="t" checked>추세</label><label><input type="checkbox" data-g="d" value="p" checked>전기본</label>
-      <span class="og">설비</span><label><input type="checkbox" data-g="c" value="lin" checked>Base</label><label><input type="checkbox" data-g="c" value="cg" checked>Upside</label></div></div>
-  <div class="msg">{{s9_msg}}</div>
-  <div class="bd">
-    <div class="card f1"><div class="cb">
-      <div class="cv" style="flex:0 0 84px"><canvas id="cTot" role="img" aria-label="연평균 총수요 시나리오"></canvas></div>
-      <div class="cv" style="flex:0 0 84px"><canvas id="cNl" role="img" aria-label="연평균 순부하 시나리오"></canvas></div>
-      <div class="cv"><canvas id="cScen" role="img" aria-label="연평균 SMP: 2022~2025 실적과 2026~2030 시나리오"></canvas></div>
-    </div></div>
-    <div class="note">{{s9_why}} · {{s9_note}}</div>
-  </div>
-  <div class="ft"><span class="pg"></span></div>
-</section>
+{{mini_slides}}
 
 </div></div>
 
@@ -630,64 +582,8 @@ const gt=p=>`<thead><tr><th>원별</th><th class="r">${L.prevM}</th><th class="r
  return `<tr class="${n==='계통수요'?'hl':''}"><td class="rh">${n}</td><td class="r">${f1(b)}</td><td class="r"><b>${f1(c)}</b></td><td class="r ${cls(c-b)}">${sg(c-b)}</td></tr>`}).join('')+'</tbody>';
 $('tGen').innerHTML=gt('all');$('tGenD').innerHTML=gt('day');
 
-/* 참고. 중장기 시나리오 */
-const SC=D.scen, P=SC.res, Y0=SC.year, TG=SC.target, YR=Object.keys(P.lin_t).map(Number);
-const lastA=Math.max(...Object.keys(SC.end).map(Number));
-const capY=Object.keys(SC.lin_end).map(Number).sort((a,b)=>a-b);
-{const K=SC.kpx,DY=K.days,MED=K.med;
- const medLn={id:'medLn',afterDatasetsDraw(ch){const {ctx,chartArea:a,scales:{y}}=ch,py=y.getPixelForValue(MED);ctx.save();ctx.strokeStyle=C.red||'#C8102E';ctx.lineWidth=2;ctx.setLineDash([6,4]);
-  ctx.beginPath();ctx.moveTo(a.left,py);ctx.lineTo(a.right,py);ctx.stroke();ctx.restore()}};
- mkS('cMin',{type:'bar',data:{labels:DY.map(x=>+x.d.slice(5,7)+'/'+ +x.d.slice(8)),datasets:[{label:'순부하 최저',data:DY.map(x=>x.nl),backgroundColor:C.slateD,borderRadius:4}]},
-  options:{plugins:{legend:{display:false},tooltip:{titleFont:{size:20},bodyFont:{size:20},callbacks:{label:c=>`${f1(c.raw)}GW (${DY[c.dataIndex].h}시)`}}},
-   scales:{y:{min:20,max:40,grid,border:{display:false},ticks:{font:{size:20},stepSize:5}},x:{grid:noGrid,ticks:{color:C.ink,font:{size:20},autoSkip:false,maxRotation:60,minRotation:60}}}},plugins:[medLn]})}
-const pick=g=>[...document.querySelectorAll(`#scOpt input[data-g="${g}"]:checked`)].map(x=>x.value);
-const picked=()=>{const d=pick('d'),c=pick('c');return c.flatMap(a=>d.map(b=>a+'_'+b))};
-const CN={lin:['Base',C.ci],cg:['Upside',C.slateD]}, DN2={t:'추세',p:'전기본'};
-const sgn=v=>(v>0?'+':v<0?'▼':'')+Math.abs(v);
-const rg=(a,fmt)=>{const v=[...new Set(a.map(fmt))];return v.length>1?v[0]+'~'+v[v.length-1]:v[0]};
-const tScen=()=>{};
-const YW=60,PADR=130,L3=capY.map(y=>y===Y0&&SC.base?['기준',SC.base.short]:String(y));
-const st=(c,d)=>({borderColor:CN[c][1],backgroundColor:d==='p'?'#fff':CN[c][1],borderDash:d==='p'?[6,4]:[],borderWidth:2.5,pointRadius:4,spanGaps:true});
-const fromY0=(k,f)=>capY.map(y=>y>=Y0&&P[k][y]?P[k][y][f]:null);
-/* 끝값 라벨 */
-Chart.register({id:'endLbl',afterDatasetsDraw(ch,_,o){if(!o||!o.on)return;const x=ch.ctx;x.save();x.font=F20;x.textBaseline='middle';x.textAlign='left';
-  const E=[];ch.data.datasets.forEach((d,i)=>{if(!ch.isDatasetVisible(i)||!d.tag)return;const j=d.data.length-1,el=ch.getDatasetMeta(i).data[j];if(el&&d.data[j]!=null)E.push({d,v:d.data[j],el})});
-  E.sort((a,b)=>b.v-a.v);const pk=E.length>2?[E[0],E[E.length-1]]:E;
-  pk.forEach((e,n)=>{x.fillStyle=e.d.tagColor||e.d.borderColor;x.fillText(e.d.tag(e.v),e.el.x+12,e.el.y+(pk.length>1?(n?10:-10):0))});
-  if(o.title){x.font=`700 20px ${FONT}`;x.fillStyle=C.navy;x.textBaseline='top';x.textAlign=o.right?'right':'left';x.fillText(o.title,o.right?ch.chartArea.right-6:ch.chartArea.left+6,ch.chartArea.top-2)}
-  ch.data.datasets.forEach((d,i)=>{if(!ch.isDatasetVisible(i)||!d.lbl)return;x.textAlign='center';x.textBaseline='bottom';x.fillStyle=C.ink;ch.getDatasetMeta(i).data.forEach((e,k)=>{const v=d.data[k];if(v!=null)x.fillText(f1(v),e.x,e.y-10)})});x.restore()}});
-const yAx=(title,min,max,extra={})=>({min,max,afterFit:a=>{a.width=YW},grid,border:{display:false},ticks:{font:{size:20},maxTicksLimit:3,...(extra.ticks||{})}});
-const mini=(id,dsets,title,min,max)=>mkS(id,{type:'line',data:{labels:L3,datasets:dsets},options:{layout:{padding:{right:PADR,top:6}},
-  plugins:{legend:{display:false},endLbl:{on:true,title},tooltip:{titleFont:{size:20},bodyFont:{size:20},filter:c=>c.raw!=null,callbacks:{label:c=>`${c.dataset.label}: ${f1(c.raw)}GW`}}},
-  scales:{x:{display:false},y:yAx(title,min,max)}}});
-const rng=f=>{const v=Object.values(P).flatMap(o=>Object.values(o).map(x=>x[f]));return [Math.floor(Math.min(...v)-1),Math.ceil(Math.max(...v)+1)]};
-const [tMin,tMax]=rng('totGW'),[nMin,nMax]=rng('nlGW');
-/* ① 총수요(수요 시나리오에만 좌우) */
-const dsT=[['t',[]],['p',[6,4]]].map(([d,dash])=>({key:'dem_'+d,dk:d,label:`총수요 ${DN2[d]}`,data:fromY0('lin_'+d,'totGW'),borderColor:C.ink,backgroundColor:dash.length?'#fff':C.ink,borderDash:dash,borderWidth:2.5,pointRadius:4,spanGaps:true,tag:v=>`${DN2[d]} ${f1(v)}`}));
-const cTot=mini('cTot',dsT,'총수요 (GW)',tMin-3,tMax);
-/* ② 순부하(출력제어 후) */
-const dsN=[];['lin','cg'].forEach(c=>['t','p'].forEach(d=>{const k=c+'_'+d;dsN.push({key:k,label:`순부하 ${CN[c][0]}·${DN2[d]}`,data:fromY0(k,'nlGW'),...st(c,d),tag:v=>f1(v)})}));
-const cNl=mini('cNl',dsN,'순부하 (GW, 출력제어 후)',nMin-3,nMax);
-/* ③ SMP */
-const ds=[{key:'act',type:'line',label:'SMP 실적',data:capY.map(y=>SC.smpy[y]??(y===Y0?P.lin_t[Y0].all:null)),borderColor:C.ink,backgroundColor:C.ink,borderWidth:3,pointRadius:5,spanGaps:true,lbl:true}];
-['lin','cg'].forEach(c=>['t','p'].forEach(d=>{const k=c+'_'+d;ds.push({key:k,label:`${CN[c][0]}·${DN2[d]}`,data:fromY0(k,'all'),...st(c,d),tag:v=>f1(v)})}));
-const smpAll=Object.values(P).flatMap(o=>Object.values(o).map(x=>x.all)).concat(Object.values(SC.smpy));
-const sMin=Math.floor((Math.min(...smpAll)-2)/20)*20,sMax=Math.ceil((Math.max(...smpAll)+25)/20)*20;
-const cScen=mkS('cScen',{type:'line',data:{labels:L3,datasets:ds},options:{layout:{padding:{right:PADR,top:6}},
-  plugins:{legend:{position:'bottom',labels:{font:{size:20},boxWidth:22}},endLbl:{on:true,title:'연평균 SMP (원/kWh)',right:true},
-   tooltip:{titleFont:{size:20},bodyFont:{size:20},filter:c=>c.raw!=null,callbacks:{label:c=>`SMP ${c.dataset.label}: ${f1(c.raw)}원/kWh`}}},
-  scales:{x:{grid:noGrid,ticks:{color:C.ink,font:{size:20}}},y:yAx('SMP 원',sMin,sMax,{ticks:{stepSize:40,maxTicksLimit:5}})}}});
-const applyScen=()=>{const s=picked(),dd=pick('d');[cTot,cNl,cScen].forEach(ch=>{if(!ch)return;ch.data.datasets.forEach((d,i)=>ch.setDatasetVisibility(i,d.key==='act'||(d.dk?dd.includes(d.dk):s.includes(d.key))));ch.update()});tScen()};
-$('scOpt').addEventListener('change',applyScen);applyScen();
+{{mini_js}}
 }
-
-/* 참조(부록) 장: 표의 '근거 보기'로 열고 '돌아가기'로 닫음 */
-{const ap=document.getElementById('appxMin');let back=0;
- const open=e=>{e.preventDefault();back=cur;ap.classList.add('on');(chartsBySlide[-1]||[]).forEach(c=>{c.resize();c.reset();c.update()})};
- const close=()=>{ap.classList.remove('on');go(back)};
- document.querySelectorAll('a.ax').forEach(a=>a.addEventListener('click',open));
- ap.querySelector('.axback').addEventListener('click',close);
- addEventListener('keydown',e=>{if(e.key==='Escape'&&ap.classList.contains('on'))close()},true);}
 /* 시작 · 인쇄 */
 const h=parseInt(location.hash.slice(1));go(isNaN(h)?0:h-1);
 addEventListener('beforeprint',()=>Object.values(chartsBySlide).flat().forEach(c=>{c.options.animation=false;c.resize(1,1);c.update()}));

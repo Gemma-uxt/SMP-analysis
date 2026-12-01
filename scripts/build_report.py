@@ -445,6 +445,21 @@ def build_mini(sc, updated, end):
         raise SystemExit("미니 리포트 채우지 못한 자리: " + ", ".join(sorted(set(left))))
     return html
 
+
+def mini_parts(html):
+    """미니 리포트에서 표지를 뺀 슬라이드·CSS·차트 JS를 꺼내 월간 보고서 뒤에 붙일 수 있게 만듦"""
+    cut = lambda a, b: html.split(a, 1)[1].split(b, 1)[0]
+    css = cut("/*MCSS*/", "/*/MCSS*/")
+    out = []
+    for rule in re.findall(r"([^{}]+)\{([^{}]*)\}", re.sub(r"@media[^{]*\{[^{}]*\{[^{}]*\}\}", "", re.sub(r"/\*.*?\*/", "", css, flags=re.S))):
+        sel = ",".join("section[data-ms] " + x.strip() for x in rule[0].split(",") if x.strip())
+        out.append(sel + "{" + rule[1] + "}")
+    slides = cut("<!--MS-->", "<!--/MS-->").replace('<section class="slide">', '<section class="slide" data-ms>')
+    slides = slides.replace('<span class="pno">요약</span><span class="pt">결론과 계산 순서</span>',
+                            '<span class="pno">참고</span><span class="pt">태양광 확대 시 SMP 전망<small>결론과 계산 순서</small></span>', 1)
+    js = "{" + cut("/*MJS*/", "/*/MJS*/") + "}"
+    return "\n".join(out), slides, js
+
 # ---------------- 중장기 태양광 시나리오 ----------------
 def scenario(year, b, a=None):
     a = a or f"{year}-01-01"
@@ -656,6 +671,7 @@ def build(m, today):
              ms=dict(cur=merit_summary(m), prev=merit_summary(pm)),
              bins=dict(cur=cur["bins"], prev=prv["bins"], ly=lyr["bins"]), fuel=dict(cur=cur["fuel"], prev=prv["fuel"], ly=lyr["fuel"]),
              peak=dict(cur=cur["peak"], ly=lyr["peak"], curD=cur["peakD"]), daily=daily, monthStart=a, scen=sc)
+    T["mini_css"], T["mini_slides"], T["mini_js"] = mini_parts(build_mini(sc, T["updated"], per.split("~")[1]))
     def render(mini):
         T2 = dict(T, mini="1" if mini else "0",
                   doc_title="태양광 확대 시 SMP 전망" if mini else f"{lab['cur']} 전력시장 검토 결과")
