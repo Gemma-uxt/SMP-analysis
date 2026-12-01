@@ -372,12 +372,11 @@ def build_mini(sc, updated, end):
         k += (f'<div class="kc{"" if c.endswith("_t") else " g"}"><div class="n">{NM[c]}</div><div class="v">{f1(r["all"])}<small>원</small></div>'
               f'<div class="d">기준 대비 <b>{"+" if dv > 0 else "−"}{f1(abs(dv))}원</b> · 출력제어 {f2(r["curTWh"])}TWh</div></div>')
     T["s1_kpi"] = k
-    steps = [("STEP 1", "기준 기간 실적", f"'25년 하반기~'26년 상반기 {sc['nR']:,}시간 실적"),
-             ("STEP 2", f"{tg}년 배율", "태양광 설비·수요가 기준 기간의 몇 배인지"),
-             ("STEP 3", "새 순부하", "기준 순부하 + 수요 증가 − 태양광 증가"),
-             ("STEP 4", "출력제어 적용", f"순부하가 최소 {f1(kp['med'])}GW 밑이면 그만큼 태양광 출력제어"),
-             ("STEP 5", "SMP 찾기", "순부하가 비슷했던 기준 기간 40개 시간 평균"),
-             ("STEP 6", "평균", "모든 시간 평균 = 연평균 SMP")]
+    steps = [("STEP 1", "시나리오 수립", f"{tg}년 태양광 설비·수요가 기준 기간('25년 하반기~'26년 상반기)의 몇 배인지"),
+             ("STEP 2", "2030년 순부하 추정", f"기준 기간 {sc['nR']:,}시간 순부하 + 수요 증가 − 태양광 증가"),
+             ("STEP 3", "출력제어 적용", f"순부하가 최소 {f1(kp['med'])}GW 밑이면 그만큼 태양광 출력제어"),
+             ("STEP 4", "SMP 찾기", "순부하가 비슷했던 기준 기간 40개 시간 평균"),
+             ("STEP 5", "평균", "모든 시간 평균 = 연평균 SMP")]
     T["s1_steps"] = "".join(f'<div class="vs"><span class="no">{a}</span><span class="tx2"><span class="tt">{b}</span><span class="ds">{c}</span></span></div>' for a, b, c in steps)
     sg = lambda x: ("+" if x > 0 else "−") + f1(abs(x))
     capD = {"cg": f"태양광 매년 +{f1(sc['cagr'])}%", "lin": f"태양광 매년 +{f1(sc['add'])}GW"}
@@ -450,7 +449,7 @@ def build_mini(sc, updated, end):
     T["s7_rows"] = (f'<tr><td class="rh">40개 시간 순부하</td><td class="r"><b>{f1(min(nls))}~{f1(max(nls))}</b>GW</td></tr>'
                     f'<tr><td class="rh">40개 시간 SMP</td><td class="r"><b>{f1(min(sm))}~{f1(max(sm))}</b>원</td></tr>'
                     f'<tr class="key"><td>추정 SMP (평균)</td><td class="r"><b>{f1(E["nbavg"])}</b>원</td></tr>')
-    T["s8_msg"] = f"모든 시간·시나리오·연도에 STEP 1~5를 반복해 평균 → {tg}년 <span class=\"em\">{f1(min(v))}~{f1(max(v))}원</span>"
+    T["s8_msg"] = f"모든 시간·시나리오·연도에 STEP 1~4를 반복해 평균 → {tg}년 <span class=\"em\">{f1(min(v))}~{f1(max(v))}원</span>"
     T["s8_rows"] = "".join(f'<tr><td class="rh">{NM[c]}</td><td class="r"><b>{f1(P[c][tg]["all"])}</b></td><td class="r">{f1(P[c][tg]["day"])}</td>'
                            f'<td class="r">{f2(P[c][tg]["curTWh"])}TWh<span class="s">태양광의 {f1(P[c][tg]["curPct"])}%</span></td></tr>' for c in ("cg_t", "lin_t", "cg_p", "lin_p"))
     T["s8_box"] = (f"추세 수요면 태양광 효과로 SMP 하락, 전기본 수요면 수요 증가 효과가 더 커서 상승 · "
