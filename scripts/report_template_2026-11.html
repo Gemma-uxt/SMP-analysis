@@ -551,7 +551,7 @@ if(MS&&MS.cur&&MS.prev){
   $('hSum').innerHTML=ORDER.map(k=>`<div class="card kpi" style="border-top-color:${CAT[k][1]}"><div class="k1">${CAT[k][0]}</div><div class="k2">${(cnt[k]/n*100).toFixed(1)}<small>%</small></div><div class="k3">${cnt[k]}시간 · 평균 ${f1(mean(sm[k]))}원</div></div>`).join('')+
    `<div class="card kpi ref"><div class="k1">참고 · 연료 일치율</div><div class="k2 b">${tot?(ag/tot*100).toFixed(1):'-'}<small>%</small></div><div class="k3">공식 일별 집계 대비</div></div>`;
   const top=ORDER.slice().sort((a,b)=>cnt[b]-cnt[a])[0];
-  $('hMsg').innerHTML=`평일 ${n.toLocaleString()}시간 중 <span style="color:${CAT[top][1]}">${CAT[top][0]}</span>이 ${(cnt[top]/n*100).toFixed(0)}% 가격 결정 · 평균연료비 LNG 결정 시간 평균 SMP <span class="em">${f1(mean(sm.avg))}원</span>`;
+  $('hMsg').innerHTML=`(추정) 평일 ${n.toLocaleString()}시간 중 <span style="color:${CAT[top][1]}">${CAT[top][0]}</span>이 약 ${(cnt[top]/n*100).toFixed(0)}% 가격 결정 · 평균연료비 LNG 결정 시간 평균 SMP <span class="em">${f1(mean(sm.avg))}원</span>`;
   labels=out.map(p=>p.h===0?`${+p.d.slice(5,7)}/${+p.d.slice(8)}`:'');const nd=n/24;step=nd>40?5:nd>18?2:1;
   if(!chL)return;
   chL.data.labels=labels;chL.data.datasets[0].data=out.map(p=>p.smp);chL.data.datasets[0].pointHoverBackgroundColor=out.map(p=>CAT[p.c][1]);

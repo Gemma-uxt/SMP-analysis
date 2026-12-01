@@ -239,7 +239,7 @@ section[data-sc] #scK .kpi .k2{font-size:32px} section[data-sc] #scK .kpi{paddin
     <h1>2026년 11월<br><span class="b">전력시장 검토 결과</span></h1>
     <div class="sub">핵심 요약 · 시간대별 SMP · 수요 변화 · 발전가격 stack 변화 · 원별 발전량 · 참고: 중장기 태양광 시나리오</div>
     <div class="pills"><span>확정 · 11.1~11.30 실적</span><span>비교: 전년 11.1~11.30 · 2026년 10월</span><span>근거: KPX·한국가스공사·Open-Meteo</span></div>
-    <div class="note" style="margin-top:16px">자동 작성 2026-12-01 16:28</div>
+    <div class="note" style="margin-top:16px">자동 작성 2026-12-01 16:32</div>
   </div>
   <div class="rt">
     <svg viewBox="0 0 560 520" aria-label="발전가격 stack과 SMP 결정 일러스트">
@@ -273,7 +273,7 @@ section[data-sc] #scK .kpi .k2{font-size:32px} section[data-sc] #scK .kpi{paddin
     <h1>태양광 확대 시<br><span class="b">SMP 전망</span></h1>
     <div class="sub">① 태양광 발전량 추정 방법 · ② 추정 결과: SMP 영향</div>
     <div class="pills"><span>기준: 올해 1.1~11.30 실적</span><span>2030년까지 · 시나리오 4개(수요 2 × 설비 2)</span></div>
-    <div class="note" style="margin-top:16px">자동 작성 2026-12-01 16:28</div>
+    <div class="note" style="margin-top:16px">자동 작성 2026-12-01 16:32</div>
   </div>
   <div class="rt">
     <svg viewBox="0 0 560 520" aria-label="태양광 설비 증가와 SMP 일러스트">
@@ -782,7 +782,7 @@ if(MS&&MS.cur&&MS.prev){
   $('hSum').innerHTML=ORDER.map(k=>`<div class="card kpi" style="border-top-color:${CAT[k][1]}"><div class="k1">${CAT[k][0]}</div><div class="k2">${(cnt[k]/n*100).toFixed(1)}<small>%</small></div><div class="k3">${cnt[k]}시간 · 평균 ${f1(mean(sm[k]))}원</div></div>`).join('')+
    `<div class="card kpi ref"><div class="k1">참고 · 연료 일치율</div><div class="k2 b">${tot?(ag/tot*100).toFixed(1):'-'}<small>%</small></div><div class="k3">공식 일별 집계 대비</div></div>`;
   const top=ORDER.slice().sort((a,b)=>cnt[b]-cnt[a])[0];
-  $('hMsg').innerHTML=`평일 ${n.toLocaleString()}시간 중 <span style="color:${CAT[top][1]}">${CAT[top][0]}</span>이 ${(cnt[top]/n*100).toFixed(0)}% 가격 결정 · 평균연료비 LNG 결정 시간 평균 SMP <span class="em">${f1(mean(sm.avg))}원</span>`;
+  $('hMsg').innerHTML=`(추정) 평일 ${n.toLocaleString()}시간 중 <span style="color:${CAT[top][1]}">${CAT[top][0]}</span>이 약 ${(cnt[top]/n*100).toFixed(0)}% 가격 결정 · 평균연료비 LNG 결정 시간 평균 SMP <span class="em">${f1(mean(sm.avg))}원</span>`;
   labels=out.map(p=>p.h===0?`${+p.d.slice(5,7)}/${+p.d.slice(8)}`:'');const nd=n/24;step=nd>40?5:nd>18?2:1;
   if(!chL)return;
   chL.data.labels=labels;chL.data.datasets[0].data=out.map(p=>p.smp);chL.data.datasets[0].pointHoverBackgroundColor=out.map(p=>CAT[p.c][1]);
