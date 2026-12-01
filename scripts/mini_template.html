@@ -245,31 +245,7 @@ a.ax{font-size:16px;font-weight:700;color:var(--ci);text-decoration:none;white-s
   <div class="ft"><span class="pg"></span></div>
 </section>
 
-<!-- 핵심 아이디어 -->
-<section class="slide">
-  <div class="hd"><span class="pno">원리</span><span class="pt">순부하에 따른 SMP 추이</span></div>
-  <div class="msg">{{s2_msg}}</div>
-  <div class="bd">
-    <div class="row f1">
-      <div class="card f1"><div class="cb">
-        <div class="sh"><span>기준 기간 순부하 구간별 평균 SMP</span><small>원/kWh · {{blab}}</small></div>
-        <div class="cv"><canvas id="cBand" role="img" aria-label="순부하 5GW 구간별 평균 SMP"></canvas></div>
-      </div></div>
-      <div class="card" style="width:500px"><div class="cb">
-        <div class="sh"><span>순부하란?</span></div>
-        <div class="eq sm"><div class="eb"><small>계통수요</small></div><span class="op">−</span><div class="eb"><small>시장 태양광</small></div><span class="op">−</span><div class="eb"><small>풍력</small></div><span class="op">=</span><div class="eb hl"><small>순부하</small></div></div>
-        <ul class="d">
-          <li>순부하 = 원전·석탄·LNG가 채워야 하는 전력</li>
-          <li>SMP는 그 시간에 마지막으로 켜진 <b>가장 비싼 발전기</b> 가격</li>
-          <li>순부하가 줄면 비싼 LNG부터 꺼지고, 더 싼 발전기가 가격을 정함 → SMP 하락</li>
-          <li>따라서 <b>미래의 시간별 순부하</b>만 구하면, 기준 기간에 순부하가 비슷했던 시간의 SMP로 미래 SMP를 추정할 수 있음</li>
-        </ul>
-      </div></div>
-    </div>
-    <div class="note">※ KPX 실시간 수급현황 · SMP 전력거래소 육지 시간별 SMP · 시장 태양광 = 전력시장에서 거래되는 태양광(출력제어 후)</div>
-  </div>
-  <div class="ft"><span class="pg"></span></div>
-</section>
+
 
 
 
@@ -370,31 +346,7 @@ a.ax{font-size:16px;font-weight:700;color:var(--ci);text-decoration:none;white-s
   <div class="ft"><span class="pg"></span></div>
 </section>
 
-<!-- 검증·한계 -->
-<section class="slide">
-  <div class="hd"><span class="pno">점검</span><span class="pt">이 방법은 믿을 만한가</span></div>
-  <div class="msg">{{s9_msg}}</div>
-  <div class="bd">
-    <div class="row f1">
-      <div class="card f1"><div class="cb">
-        <div class="sh"><span>기준 기간 월평균 SMP: 실제 vs 같은 방법으로 다시 계산</span><small>원/kWh</small></div>
-        <div class="cv"><canvas id="cRep" role="img" aria-label="월평균 SMP 실제와 재현값 비교"></canvas></div>
-      </div></div>
-      <div class="card" style="width:520px"><div class="cb">
-        <div class="sh"><span>고정한 가정 — 실제와 다를 수 있는 부분</span></div>
-        <ul class="d">
-          <li><b>연료비·발전설비·입찰 행태</b>는 기준 기간과 같음 (LNG 연평균 {{gas}}원/GJ · 석탄 폐지·신규 원전 미반영)</li>
-          <li><b>날씨</b>는 기준 기간과 같음 (시간별 태양광 출력 모양 그대로)</li>
-          <li><b>출력제어</b>는 모두 태양광 몫으로 계산</li>
-          <li><b>자가용 태양광</b>도 사업용과 같은 속도로 증가</li>
-          <li><b>ESS·양수</b> 확대로 낮 전기를 저장하면 최소 순부하가 내려가 SMP 하락 폭이 커질 수 있음</li>
-        </ul>
-      </div></div>
-    </div>
-    <div class="note">※ 재현 = 기준 기간 순부하 그대로 STEP 4 방법으로 SMP를 다시 찾은 값(같은 날짜 제외) · 차이가 작을수록 “순부하가 같으면 SMP도 비슷하다”는 가정이 잘 맞는다는 뜻</div>
-  </div>
-  <div class="ft"><span class="pg"></span></div>
-</section>
+
 
 <!-- 참조: 예시 자료 -->
 <section class="slide appx" id="appxEx">
@@ -482,12 +434,6 @@ const big={size:18};
 const ax=(o={})=>Object.assign({grid,border:{display:false},ticks:{font:big}},o);
 const tip={titleFont:{size:18},bodyFont:{size:18}};
 
-/* 원리: 순부하 구간별 SMP */
-mk('cBand',{type:'bar',data:{labels:D.nlb.map(b=>b[0]),datasets:[{label:'평균 SMP',data:D.nlb.map(b=>b[1]),backgroundColor:C.ci,borderRadius:4}]},
- options:{layout:{padding:{top:26}},plugins:{legend:{display:false},vLabel:{on:true,size:16,fmt:v=>Math.round(v)},
-  tooltip:Object.assign({callbacks:{title:c=>'순부하 '+c[0].label+'GW',label:c=>`평균 SMP ${f1(c.raw)}원 (${D.nlb[c.dataIndex][2]}시간)`}},tip)},
-  scales:{x:{grid:noGrid,title:{display:true,text:'순부하 (GW)',font:big},ticks:{font:{size:16}}},y:ax({min:60,ticks:{font:big,stepSize:20}})}}});
-
 /* STEP 3: 예시 하루 */
 {const E=D.ex,L=E.day.map(r=>r[0]+1+'시');
  mk('cDay',{type:'line',data:{labels:L,datasets:[
@@ -563,14 +509,6 @@ mk('mDem',{type:'line',data:{labels:DY.map(String),datasets:demSets()},
  ap.querySelector('.axback').addEventListener('click',close);
  addEventListener('keydown',e=>{if(e.key==='Escape'&&ap.classList.contains('on'))close()},true);
  const _go=go;go=function(n){ap.classList.remove('on');_go(n)};}}
-
-/* 점검: 월별 재현 */
-{const M=Object.keys(D.rep);
- mk('cRep',{type:'bar',data:{labels:M.map(m=>"'"+m.slice(2,4)+'.'+(+m.slice(5))),datasets:[
-  {label:'실제',data:M.map(m=>D.rep[m][0]),backgroundColor:C.slate,borderRadius:3},
-  {label:'다시 계산',data:M.map(m=>D.rep[m][1]),backgroundColor:C.ci,borderRadius:3}]},
-  options:{plugins:{legend:{position:'top',align:'end',labels:{font:big}},tooltip:Object.assign({callbacks:{label:c=>`${c.dataset.label} ${f1(c.raw)}원`}},tip)},
-   scales:{x:{grid:noGrid,ticks:{font:big}},y:ax({min:60,ticks:{font:big,stepSize:20}})}}})}
 
 /*/MJS*/
 slides.forEach((x,i)=>{const n=x.querySelector('.pno'),t=x.querySelector('.pt');if(i&&t)sel.options[i].text=((n?n.textContent+'. ':'')+t.firstChild.textContent).trim()});
