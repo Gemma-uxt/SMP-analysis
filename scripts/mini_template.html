@@ -499,9 +499,9 @@ mk('cBand',{type:'bar',data:{labels:D.nlb.map(b=>b[0]),datasets:[{label:'평균 
   const pts=ch.data.datasets.map((d,i)=>{if(!i)return null;const m=ch.getDatasetMeta(i);if(m.hidden)return null;const e=m.data[m.data.length-1];return {y:e.y,x:e.x,t:d.label+' '+f1(d.data[d.data.length-1]),c:d.borderColor}}).filter(Boolean).sort((a,b)=>a.y-b.y);
   for(let i=1;i<pts.length;i++)if(pts[i].y-pts[i-1].y<20)pts[i].y=pts[i-1].y+20;
   pts.forEach(p=>{ctx.fillStyle=p.c;ctx.fillText(p.t,p.x+10,p.y)});ctx.restore()}};
- mk('cRes',{type:'line',data:{labels:L.map(y=>y===YF[0]?['기준',D.bshort]:String(y)),datasets:ds},
+ mk('cRes',{type:'line',data:{labels:L.map(y=>y===YF[0]?'기준':String(y)),datasets:ds},
   options:{layout:{padding:{right:175,top:24,left:6}},plugins:{legend:{display:false},vLabel:{on:true,only:[0],size:16,fmt:v=>f1(v)},tooltip:Object.assign({callbacks:{label:c=>c.raw==null?null:`${c.dataset.label} ${f1(c.raw)}원`}},tip)},
-   scales:{x:{offset:true,grid:noGrid,ticks:{font:big}},y:ax({min:80,max:220,ticks:{font:big,stepSize:20}})}},plugins:[endL]})}
+   scales:{x:{offset:true,grid:noGrid,ticks:{font:big,autoSkip:false,maxRotation:0}},y:ax({min:80,max:220,ticks:{font:big,stepSize:20}})}},plugins:[endL]})}
 
 /* 점검: 월별 재현 */
 {const M=Object.keys(D.rep);

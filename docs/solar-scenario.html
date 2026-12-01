@@ -183,7 +183,7 @@ table.t{font-size:19px} .t td,.t th{padding:8px 12px}
     <h1>태양광 확대 시<br><span class="b">SMP 전망</span></h1>
     <div class="sub">2030년 SMP를 어떻게 추정했는지 한 단계씩 따라가기</div>
     <div class="pills"><span>기준 기간 2025.7~2026.6 · 8,760시간</span><span>2030년까지 · 시나리오 4개</span></div>
-    <div class="note" style="margin-top:16px">자동 작성 2026-12-01 15:39</div>
+    <div class="note" style="margin-top:16px">자동 작성 2026-12-01 15:41</div>
   </div>
   <div class="rt">
     <svg viewBox="0 0 560 520" aria-label="태양광 설비 증가와 SMP 일러스트">
@@ -351,7 +351,7 @@ table.t{font-size:19px} .t td,.t th{padding:8px 12px}
 <!-- STEP 6 -->
 <section class="slide">
   <div class="hd"><span class="pno">STEP 6</span><span class="pt">모든 시간을 계산해 평균 → 결과</span></div>
-  <div class="msg">STEP 1~5를 기준 기간 8,760시간 × 시나리오 4개 × 2027~2030년에 반복해 평균 → 2030년 <span class="em">104.7~112.2원</span></div>
+  <div class="msg">모든 시간·시나리오·연도에 STEP 1~5를 반복해 평균 → 2030년 <span class="em">104.7~112.2원</span></div>
   <div class="bd">
     <div class="row f1">
       <div class="card f1"><div class="cb">
@@ -499,9 +499,9 @@ mk('cBand',{type:'bar',data:{labels:D.nlb.map(b=>b[0]),datasets:[{label:'평균 
   const pts=ch.data.datasets.map((d,i)=>{if(!i)return null;const m=ch.getDatasetMeta(i);if(m.hidden)return null;const e=m.data[m.data.length-1];return {y:e.y,x:e.x,t:d.label+' '+f1(d.data[d.data.length-1]),c:d.borderColor}}).filter(Boolean).sort((a,b)=>a.y-b.y);
   for(let i=1;i<pts.length;i++)if(pts[i].y-pts[i-1].y<20)pts[i].y=pts[i-1].y+20;
   pts.forEach(p=>{ctx.fillStyle=p.c;ctx.fillText(p.t,p.x+10,p.y)});ctx.restore()}};
- mk('cRes',{type:'line',data:{labels:L.map(y=>y===YF[0]?['기준',D.bshort]:String(y)),datasets:ds},
+ mk('cRes',{type:'line',data:{labels:L.map(y=>y===YF[0]?'기준':String(y)),datasets:ds},
   options:{layout:{padding:{right:175,top:24,left:6}},plugins:{legend:{display:false},vLabel:{on:true,only:[0],size:16,fmt:v=>f1(v)},tooltip:Object.assign({callbacks:{label:c=>c.raw==null?null:`${c.dataset.label} ${f1(c.raw)}원`}},tip)},
-   scales:{x:{offset:true,grid:noGrid,ticks:{font:big}},y:ax({min:80,max:220,ticks:{font:big,stepSize:20}})}},plugins:[endL]})}
+   scales:{x:{offset:true,grid:noGrid,ticks:{font:big,autoSkip:false,maxRotation:0}},y:ax({min:80,max:220,ticks:{font:big,stepSize:20}})}},plugins:[endL]})}
 
 /* 점검: 월별 재현 */
 {const M=Object.keys(D.rep);

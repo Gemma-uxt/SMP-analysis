@@ -428,8 +428,7 @@ def build_mini(sc, updated, end):
     T["s7_rows"] = (f'<tr><td class="rh">40개 시간 순부하</td><td class="r"><b>{f1(min(nls))}~{f1(max(nls))}</b>GW</td></tr>'
                     f'<tr><td class="rh">40개 시간 SMP</td><td class="r"><b>{f1(min(sm))}~{f1(max(sm))}</b>원</td></tr>'
                     f'<tr class="key"><td>추정 SMP (평균)</td><td class="r"><b>{f1(E["nbavg"])}</b>원</td></tr>')
-    T["s8_msg"] = (f"STEP 1~5를 기준 기간 {sc['nR']:,}시간 × 시나리오 4개 × {sc['year'] + 1}~{tg}년에 반복해 평균 → "
-                   f"{tg}년 <span class=\"em\">{f1(min(v))}~{f1(max(v))}원</span>")
+    T["s8_msg"] = f"모든 시간·시나리오·연도에 STEP 1~5를 반복해 평균 → {tg}년 <span class=\"em\">{f1(min(v))}~{f1(max(v))}원</span>"
     T["s8_rows"] = "".join(f'<tr><td class="rh">{NM[c]}</td><td class="r"><b>{f1(P[c][tg]["all"])}</b></td><td class="r">{f1(P[c][tg]["day"])}</td>'
                            f'<td class="r">{f2(P[c][tg]["curTWh"])}TWh<span class="s">태양광의 {f1(P[c][tg]["curPct"])}%</span></td></tr>' for c in ("cg_t", "lin_t", "cg_p", "lin_p"))
     T["s8_box"] = (f"추세 수요면 태양광 효과로 SMP 하락, 전기본 수요면 수요 증가 효과가 더 커서 상승 · "
