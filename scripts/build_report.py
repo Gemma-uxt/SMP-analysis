@@ -364,7 +364,7 @@ def build_mini(sc, updated, end):
     B = sc["base"]
     T = dict(act1=f"{sc['act']:.1f}", end=end, updated=updated, blab=B["lab"], gas=f"{B['gas']:,}", nR=f"{sc['nR']:,}", exlab=exlab, exday=f"{d_.month}월 {d_.day}일", exsc=f"{NM[E['sc']]} {tg}년", nmin=f1(kp["med"]))
     v = [P[c][tg]["all"] for c in NM]
-    T["s1_msg"] = (f"{tg}년 연평균 SMP <span class=\"em\">{f1(min(v))}~{f1(max(v))}원</span> "
+    T["s1_msg"] = (f"{tg}년 연평균 SMP <span class=\"em\">{f1(min(v))}~{f1(max(v))}원</span> 추정 "
                    f"(현재 {f1(act)}원) — 수요에 따라 SMP 변화 예상")
     k = ""
     for c in ("cg_t", "lin_t", "cg_p", "lin_p"):
