@@ -190,7 +190,10 @@ section[data-ms] a.ax:hover{text-decoration:underline}
 section[data-ms] .axback{font-size:16px;font-weight:700;padding:5px 14px;border:1px solid var(--navy);background:#fff;color:var(--navy);cursor:pointer}
 section[data-ms] .t.mx4{table-layout:fixed}
 section[data-ms] .t.mx4 th{text-align:center;vertical-align:middle;line-height:1.3}
-section[data-ms] .t.mx4 th.cx{width:30%;font-size:16px}
+section[data-ms] .t.mx4 th.cx{font-size:17px}
+section[data-ms] .t.mx4 th.grp{background:var(--blue-ink,#0080C4);font-size:17px;padding:6px}
+section[data-ms] .t.mx4 td.grp{background:var(--blue-ink,#0080C4);color:#fff;font-size:17px;font-weight:800;text-align:center;line-height:1.35;padding:6px}
+section[data-ms] .t.mx4 thead tr:nth-child(2) th{border-top:1px solid rgba(255,255,255,.35)}
 section[data-ms] .t.mx4 th .s,section[data-ms] .t.mx4 td .s{display:block;font-size:15px;font-weight:500;opacity:.85}
 section[data-ms] .t.mx4 td{text-align:center;vertical-align:middle;padding:12px 10px}
 section[data-ms] .t.mx4 td.rh{text-align:left}
@@ -262,7 +265,7 @@ section[data-sc] #scK .kpi .k2{font-size:32px} section[data-sc] #scK .kpi{paddin
     <h1>2026년 11월<br><span class="b">전력시장 검토 결과</span></h1>
     <div class="sub">핵심 요약 · 시간대별 SMP · 수요 변화 · 발전가격 stack 변화 · 원별 발전량 · 참고: 중장기 태양광 시나리오</div>
     <div class="pills"><span>확정 · 11.1~11.30 실적</span><span>비교: 전년 11.1~11.30 · 2026년 10월</span><span>근거: KPX·한국가스공사·Open-Meteo</span></div>
-    <div class="note" style="margin-top:16px">자동 작성 2026-12-01 17:20</div>
+    <div class="note" style="margin-top:16px">자동 작성 2026-12-01 17:29</div>
   </div>
   <div class="rt">
     <svg viewBox="0 0 560 520" aria-label="발전가격 stack과 SMP 결정 일러스트">
@@ -296,7 +299,7 @@ section[data-sc] #scK .kpi .k2{font-size:32px} section[data-sc] #scK .kpi{paddin
     <h1>태양광 확대 시<br><span class="b">SMP 전망</span></h1>
     <div class="sub">① 태양광 발전량 추정 방법 · ② 추정 결과: SMP 영향</div>
     <div class="pills"><span>기준: 올해 1.1~11.30 실적</span><span>2030년까지 · 시나리오 4개(수요 2 × 설비 2)</span></div>
-    <div class="note" style="margin-top:16px">자동 작성 2026-12-01 17:20</div>
+    <div class="note" style="margin-top:16px">자동 작성 2026-12-01 17:29</div>
   </div>
   <div class="rt">
     <svg viewBox="0 0 560 520" aria-label="태양광 설비 증가와 SMP 일러스트">
@@ -454,7 +457,7 @@ section[data-sc] #scK .kpi .k2{font-size:32px} section[data-sc] #scK .kpi{paddin
       </div></div>
       <div class="card f1"><div class="cb">
         <div class="sh"><span>2030년 연평균 SMP 전망</span><small>원/kWh</small></div>
-        <table class="t mx4"><thead><tr><th class="cx">태양광 설비 ＼ 전력수요</th><th>추세<span class="s">수요 매년 +0.09%</span></th><th>전기본<span class="s">수요 매년 +1.85%</span></th></tr></thead><tbody><tr><td class="rh">Base<span class="s">태양광 매년 +3.3GW<br>2030년 47.1GW</span></td><td class="mx"><b>105.8</b><span class="dv dn">현재 대비 −1.9원</span><span class="s">출력제어 1.56TWh</span></td><td class="mx"><b>112.2</b><span class="dv up">현재 대비 +4.5원</span><span class="s">출력제어 0.59TWh</span></td></tr><tr><td class="rh">Upside<span class="s">태양광 매년 +13.6%<br>2030년 58.3GW</span></td><td class="mx"><b>104.7</b><span class="dv dn">현재 대비 −3.0원</span><span class="s">출력제어 4.27TWh</span></td><td class="mx"><b>110.8</b><span class="dv up">현재 대비 +3.1원</span><span class="s">출력제어 2.24TWh</span></td></tr></tbody></table>
+        <table class="t mx4"><colgroup><col style="width:64px"><col style="width:168px"><col><col></colgroup><thead><tr><th class="cx" colspan="2" rowspan="2">시나리오</th><th class="grp" colspan="2">전력수요 증가</th></tr><tr><th>추세<span class="s">수요 매년 +0.09%</span></th><th>전기본<span class="s">수요 매년 +1.85%</span></th></tr></thead><tbody><tr><td class="grp" rowspan="2">태양광<br>설비<br>증가</td><td class="rh">Base<span class="s">태양광 매년 +3.3GW<br>2030년 47.1GW</span></td><td class="mx"><b>105.8</b><span class="dv dn">현재 대비 −1.9원</span><span class="s">출력제어 1.56TWh</span></td><td class="mx"><b>112.2</b><span class="dv up">현재 대비 +4.5원</span><span class="s">출력제어 0.59TWh</span></td></tr><tr><td class="rh">Upside<span class="s">태양광 매년 +13.6%<br>2030년 58.3GW</span></td><td class="mx"><b>104.7</b><span class="dv dn">현재 대비 −3.0원</span><span class="s">출력제어 4.27TWh</span></td><td class="mx"><b>110.8</b><span class="dv up">현재 대비 +3.1원</span><span class="s">출력제어 2.24TWh</span></td></tr></tbody></table>
         <div class="bx" style="margin-top:auto">현재 SMP <b>107.7원</b> — '25년 하반기~'26년 상반기 실적 평균 (기준 기간)</div>
       </div></div>
     </div>

@@ -387,10 +387,11 @@ def build_mini(sc, updated, end):
         r = P[c][tg]
         return (f'<td class="mx"><b>{f1(r["all"])}</b><span class="dv {"up" if r["all"] > act else "dn"}">현재 대비 {sg(r["all"] - act)}원</span>'
                 f'<span class="s">출력제어 {f2(r["curTWh"])}TWh</span></td>')
-    T["s1_tbl"] = ('<thead><tr><th class="cx">태양광 설비 ＼ 전력수요</th>'
+    T["s1_tbl"] = ('<colgroup><col style="width:64px"><col style="width:168px"><col><col></colgroup>'
+                   '<thead><tr><th class="cx" colspan="2" rowspan="2">시나리오</th><th class="grp" colspan="2">전력수요 증가</th></tr><tr>'
                    f'<th>추세<span class="s">수요 매년 +{sc["dg"]["t"]["raw"] * 100:.2f}%</span></th>'
                    f'<th>전기본<span class="s">수요 매년 +{sc["dg"]["p"]["raw"] * 100:.2f}%</span></th></tr></thead><tbody>'
-                   f'<tr><td class="rh">Base<span class="s">태양광 매년 +{f1(sc["add"])}GW<br>{tg}년 {f1(sc["lin_end"][str(tg)])}GW</span></td>{cell("lin_t")}{cell("lin_p")}</tr>'
+                   f'<tr><td class="grp" rowspan="2">태양광<br>설비<br>증가</td><td class="rh">Base<span class="s">태양광 매년 +{f1(sc["add"])}GW<br>{tg}년 {f1(sc["lin_end"][str(tg)])}GW</span></td>{cell("lin_t")}{cell("lin_p")}</tr>'
                    f'<tr><td class="rh">Upside<span class="s">태양광 매년 +{f1(sc["cagr"])}%<br>{tg}년 {f1(sc["cg_end"][str(tg)])}GW</span></td>{cell("cg_t")}{cell("cg_p")}</tr></tbody>')
     T["s1_base"] = (f"기준 기간: <b>'25년 하반기~'26년 상반기</b>({B['lab']}) 실적 — 2026년 하반기 LNG 급등 전 1년"
                     f" (LNG 연평균 {B['gas']:,}원/GJ)")
