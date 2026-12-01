@@ -646,7 +646,7 @@ const CN={lin:['Base',C.ci],cg:['Upside',C.slateD]}, DN2={t:'추세',p:'전기�
 const sgn=v=>(v>0?'+':v<0?'▼':'')+Math.abs(v);
 const rg=(a,fmt)=>{const v=[...new Set(a.map(fmt))];return v.length>1?v[0]+'~'+v[v.length-1]:v[0]};
 const tScen=()=>{};
-const YW=60,PADR=130,L3=capY.map(String);
+const YW=60,PADR=130,L3=capY.map(y=>y===Y0&&SC.base?['기준',SC.base.short]:String(y));
 const st=(c,d)=>({borderColor:CN[c][1],backgroundColor:d==='p'?'#fff':CN[c][1],borderDash:d==='p'?[6,4]:[],borderWidth:2.5,pointRadius:4,spanGaps:true});
 const fromY0=(k,f)=>capY.map(y=>y>=Y0&&P[k][y]?P[k][y][f]:null);
 /* 끝값 라벨 */
