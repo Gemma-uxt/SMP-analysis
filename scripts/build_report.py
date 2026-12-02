@@ -474,6 +474,41 @@ def build_mini(sc, updated, end):
     T["s8_note"] = (f"※ Base/Upside = 태양광 매년 +{f1(sc['add'])}GW / +{f1(sc['cagr'])}% · 추세/전기본 = 수요 매년 +{sc['dg']['t']['raw'] * 100:.2f}% / +{sc['dg']['p']['raw'] * 100:.2f}% · 2025년 = 한전 결산 연평균 SMP · 기준 = {B['lab']} 실적 평균 · 시나리오 연평균 = 기준 기간 {sc['nR']:,}시간 평균 · 원/kWh<br>"
                    "※ 석탄 폐지: 기후솔루션(2026)·정부 석탄발전 폐지 로드맵(2026.9) · 원전 준공: 원안위 하반기 업무계획(2026.6, 새울3 '26.10)·머니투데이(2026.5, 새울4 '27.3)")
     T["s9_msg"] = f"같은 방법으로 기준 기간을 다시 계산하면 월평균 SMP 오차 <span class=\"em\">±{f1(sc['err'])}원</span> 이내"
+    # 시사점
+    y0 = sc["year"]; mh = lambda pf, a_, z_: sum(pf[a_:z_]) / (z_ - a_)
+    def tod(c, y):
+        pf = P[c][y]["prof"]; return mh(pf, 9, 17), mh(pf, 17, 23), P[c][y]["curH"]
+    d0, e0, _ = tod("lin_t", y0)
+    sgn = lambda x: ("+" if x >= 0.05 else "−" if x <= -0.05 else "±") + f1(abs(x))
+    cl = lambda x: "up" if x >= 0.05 else "dn" if x <= -0.05 else ""
+    rows_ = f'<tr class="b0"><td colspan="2" class="rh">기준 기간 ({B["short"]})</td><td>{f1(d0)}</td><td>{f1(e0)}</td><td>{f1(e0 - d0)}</td><td>-</td></tr>'
+    gaps, dch = [], []
+    for sv, gl in (("", "설비<br>현행"), ("_s", "석탄폐지·<br>원전증설<br>반영 시")):
+        for n_, c in enumerate(("lin_t", "cg_t", "lin_p", "cg_p")):
+            d, e, h = tod(c + sv, tg); gaps.append(e - d); dch.append(d - d0)
+            rows_ += ("<tr>" + (f'<td class="g" rowspan="4">{gl}</td>' if n_ == 0 else "")
+                      + f'<td class="rh">{NM[c]}</td><td>{f1(d)} <span class="dl {cl(d - d0)}">({sgn(d - d0)})</span></td>'
+                      f'<td>{f1(e)} <span class="dl {cl(e - e0)}">({sgn(e - e0)})</span></td><td><b>{f1(e - d)}</b></td><td>{h:,}</td></tr>')
+    T["tg"] = str(tg)
+    T["s10_tbl"] = ('<colgroup><col style="width:88px"><col style="width:128px"><col><col><col style="width:76px"><col style="width:84px"></colgroup>'
+                    '<thead><tr><th colspan="2">시나리오</th><th>낮 (9~16시)</th><th>저녁 (17~22시)</th><th>저녁−낮</th><th>출력제어<br>(시간/년)</th></tr></thead>'
+                    f"<tbody>{rows_}</tbody>")
+    dd = [P[c.replace("_t", "_p")][tg]["all"] - P[c][tg]["all"] for c in ("lin_t", "cg_t", "lin_t_s", "cg_t_s")]
+    curs = [P[c + sv][tg]["curH"] for c in NM for sv in ("", "_s")]
+    T["s10_msg"] = "연평균 SMP는 크게 안 떨어지지만, <span class=\"em\">낮 가격은 내려가고 저녁에 몰려</span> 유연한 운전이 중요해짐"
+    T["s10_pts"] = (
+        f'<div class="ip"><span class="n">1</span><div><div class="tt">연평균 SMP는 크게 안 떨어짐</div><ul class="d">'
+        f'<li>{tg}년 {f1(min(v))}~{f1(max(v))}원 (현재 {f1(act)}원), 석탄폐지·원전증설 반영 시 {f1(min(vs))}~{f1(max(vs))}원</li>'
+        f'<li>낮 SMP는 이미 바닥 근처 → 남는 태양광은 출력제어</li>'
+        f'<li>수준은 <b>수요·연료비</b>가 더 좌우 (수요 시나리오만으로 {round(min(dd))}~{round(max(dd))}원 차이)</li></ul></div></div>'
+        f'<div class="ip"><span class="n">2</span><div><div class="tt">시간대별 가격이 달라짐</div><ul class="d">'
+        f'<li>저녁−낮 가격차: 기준 기간 {f1(e0 - d0)}원 → {tg}년 {f1(min(gaps))}~{f1(max(gaps))}원</li>'
+        f'<li><b>낮에 끄고 저녁에 켜는 운전</b> 증가 → 기동·정지 부담 증가</li></ul></div></div>'
+        f'<div class="ip"><span class="n">3</span><div><div class="tt">제도도 같은 방향으로 움직임</div><ul class="d">'
+        f'<li><b>예비력 정산금 개편</b>(시간대별 정산·하향예비력 신설): 유연한 발전기에 보상</li>'
+        f'<li><b>LMP</b> 도입 시 송전 혼잡 시간에는 수도권 가격이 전망보다 높을 수 있음</li></ul></div></div>')
+    T["s10_note"] = ("※ 낮·저녁 = 해당 시간대 평균 SMP, 괄호는 기준 기간 대비 · 연료비·입찰 행태는 기준 기간과 같다고 가정 · "
+                     "예비력 정산금: 전력거래소 설명회(2026.10.30) · LMP: 전력거래소 설명회(2026.10.22)")
     DH = DGR.get("hist", {}); hy = sorted(int(y) for y in DH if y.isdigit())
     demd = {"act": {y: DH[str(y)] for y in hy}}
     for k_ in ("t", "p"):

@@ -207,6 +207,14 @@ a.ax{font-size:16px;font-weight:700;color:var(--ci);text-decoration:none;white-s
 .mopt input{width:17px;height:17px;accent-color:var(--navy);margin:0}
 .mopt label:has(input:checked){border-color:var(--navy);color:var(--navy);background:var(--tint)}
 ul.d.sm>li{font-size:16px;line-height:1.45;margin-bottom:6px}
+.ipt{display:flex;flex-direction:column;gap:12px;height:100%}
+.ipt .ip{display:flex;gap:14px;flex:1;border-bottom:1px solid var(--line);padding-bottom:10px} .ipt .ip:last-child{border-bottom:0;padding-bottom:0}
+.ipt .ip .n{flex:0 0 34px;height:34px;background:var(--navy);color:#fff;font-weight:900;font-size:19px;display:grid;place-items:center}
+.ipt .ip .tt{font-size:19px;font-weight:800;color:var(--navy);margin-bottom:4px} .ipt .ip ul.d>li{font-size:15.5px;line-height:1.42;margin-bottom:3px}
+.t.tod th,.t.tod td{text-align:center;padding:7px 6px;font-size:16px;line-height:1.25} .t.tod .dl{font-size:13px;font-weight:600} .t.tod td{white-space:nowrap} .t.tod td.rh{text-align:left}
+.t.tod td.g{background:var(--tint);font-weight:800;color:var(--navy);font-size:14px;line-height:1.3}
+.t.tod tr.b0 td{background:#F4F6F8;font-weight:700} .t.tod .dn{color:var(--blue-ink);font-weight:700} .t.tod .up{color:var(--red);font-weight:700}
+.t.tod td small{display:block;font-size:13px;font-weight:600}
 /*/MCSS*/</style>
 </head>
 <body>
@@ -386,6 +394,25 @@ ul.d.sm>li{font-size:16px;line-height:1.45;margin-bottom:6px}
 </section>
 
 
+
+<!-- 시사점 -->
+<section class="slide">
+  <div class="hd"><span class="pno">시사점</span><span class="pt">태양광 확대 시 SMP 전망이 말해주는 것</span></div>
+  <div class="msg">{{s10_msg}}</div>
+  <div class="bd">
+    <div class="row f1">
+      <div class="card" style="width:490px"><div class="cb">
+        <div class="ipt">{{s10_pts}}</div>
+      </div></div>
+      <div class="card f1"><div class="cb">
+        <div class="sh"><span>시간대별 SMP ({{tg}}년)</span><small>원/kWh</small></div>
+        <table class="t tod">{{s10_tbl}}</table>
+      </div></div>
+    </div>
+    <div class="note">{{s10_note}}</div>
+  </div>
+  <div class="ft"><span class="pg"></span></div>
+</section>
 
 <!-- 참조: 예시 자료 -->
 <section class="slide appx" id="appxEx">
