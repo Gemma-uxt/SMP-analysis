@@ -443,9 +443,9 @@ def build_mini(sc, updated, end):
                   f'<div class="eb up"><small>수요 증가분</small><b>{f2(E["dinc"])}</b><i>총수요 {f2(E["tot"])} × ({E["gd"]:.3f} − 1)</i></div><span class="op">−</span>'
                   f'<div class="eb dn"><small>태양광 증가분</small><b>{f2(E["sinc"])}</b><i>태양광 합계 {f2(E["sol"])} × ({E["k"]:.3f} − 1)</i></div><span class="op">=</span>'
                   f'<div class="eb hl"><small>새 순부하</small><b>{f2(E["nnl"])}</b><i>GW</i></div>')
-    T["s6_msg"] = (f"새 순부하 {f2(E['nnl'])}GW &lt; 최소 {f2(E['fl'])}GW → "
-                   f"<span class=\"em\">{f2(E['cut'])}GW 태양광 출력제어</span>, SMP는 {f2(E['ap'])}GW로 찾음") if E["cut"] > 0 else \
-                  f"새 순부하 {f2(E['nnl'])}GW가 최소 순부하 {f2(E['fl'])}GW보다 높아 출력제어 없음"
+    T["s6_msg"] = (f"새 순부하({f2(E['nnl'])}GW)가 최소 순부하({f2(E['fl'])}GW)보다 작으면, 그 차이 "
+                   f"<span class=\"em\">{f2(E['cut'])}GW만큼 태양광을 출력제어</span>하고 SMP는 최소 순부하({f2(E['ap'])}GW)로 찾음") if E["cut"] > 0 else \
+                  f"새 순부하({f2(E['nnl'])}GW)가 최소 순부하({f2(E['fl'])}GW)보다 크면, 출력제어 없이 새 순부하로 SMP를 찾음"
     T["s6_rows"] = (f'<tr><td class="rh">새 순부하</td><td class="r"><b>{f2(E["nnl"])}</b></td></tr>'
                     f'<tr><td class="rh">최소 순부하</td><td class="r"><b>{f2(E["fl"])}</b></td></tr>'
                     f'<tr class="sum"><td>태양광 출력제어</td><td class="r"><b>{f2(E["cut"])}</b><span class="s">최소 − 새 순부하</span></td></tr>'
