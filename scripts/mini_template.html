@@ -187,7 +187,12 @@ a.ax{font-size:16px;font-weight:700;color:var(--ci);text-decoration:none;white-s
 .t.mx4 thead tr:nth-child(2) th{border-top:1px solid rgba(255,255,255,.35)}
 .t.mx4 th .s,.t.mx4 td .s{display:block;font-size:15px;font-weight:500;opacity:.85}
 .t.mx4 td{text-align:center;vertical-align:middle;padding:12px 10px} .t.mx4 td.rh{text-align:left}
-.t.mx4 td.mx b{display:block;font-size:36px;font-weight:900;color:var(--ink);line-height:1.15}
+.t.mx4 td.mx{padding:8px 6px} .t.mx4 td.mx .ln{display:flex;align-items:baseline;justify-content:center;gap:8px;line-height:1.2}
+.t.mx4 td.mx .ln+.ln{margin-top:4px;padding-top:4px;border-top:1px dashed var(--line,#d7dde3)}
+.t.mx4 td.mx .ln i{font-style:normal;font-size:14px;font-weight:600;color:var(--ink3);width:58px;text-align:right;white-space:nowrap}
+.t.mx4 td.mx .ln b{font-size:26px;font-weight:900;color:var(--ink);white-space:nowrap}
+.t.mx4 td.mx .ln.s2 b{color:var(--navy)}
+.t.mx4 td.mx .ln em{font-style:normal;font-size:14px;font-weight:700;width:40px;text-align:left;white-space:nowrap} .t.mx4 td.mx em.dn{color:var(--blue-ink)} .t.mx4 td.mx em.up{color:var(--red)}
 .t.mx4 td.mx .dv{display:block;font-size:17px;font-weight:700} .t.mx4 .dv.dn{color:var(--blue-ink)} .t.mx4 .dv.up{color:var(--red)}
 
 .mopt{margin-left:auto;display:flex;gap:8px;align-items:center} .mopt .og{font-size:15px;font-weight:700;color:var(--ink3)}
@@ -341,6 +346,8 @@ a.ax{font-size:16px;font-weight:700;color:var(--ci);text-decoration:none;white-s
   <div class="hd"><span class="pno">STEP 5</span><span class="pt">모든 시간을 계산해 평균 → 결과</span>
     <div class="mopt" id="mOpt" role="group" aria-label="수요 시나리오 선택"><span class="og">전력수요</span>
       <label><input type="checkbox" value="t" checked>추세</label><label><input type="checkbox" value="p">전기본</label>
+      <span class="og">공급설비</span>
+      <label><input type="checkbox" value="n" checked>현행</label><label><input type="checkbox" value="s">석탄·원전 반영</label>
       <button type="button" class="lk" id="mAll">한번에 보기</button></div></div>
   <div class="msg">{{s8_msg}}</div>
   <div class="bd">
@@ -353,10 +360,9 @@ a.ax{font-size:16px;font-weight:700;color:var(--ci);text-decoration:none;white-s
       <div class="card" style="width:400px"><div class="cb">
         <div class="sh"><span>실제와 다를 수 있는 부분</span></div>
         <ul class="d">
-          <li><b>연료비·발전설비·입찰 행태</b>는 기준 기간과 같음 (LNG 연평균 {{gas}}원/GJ · 석탄 폐지·신규 원전 미반영)</li>
-          <li><b>날씨</b>는 기준 기간과 같음 (시간별 태양광 출력 모양 그대로)</li>
-          <li><b>출력제어</b>는 모두 태양광 몫으로 계산</li>
-          <li><b>자가용 태양광</b>도 사업용과 같은 속도로 증가</li>
+          <li><b>연료비·발전설비·입찰 행태</b>는 기준 기간과 같음 (LNG 연평균 {{gas}}원/GJ)</li>
+          <li><b>석탄·원전 반영</b>: 폐지 석탄은 기존 LNG가 대체(전환 LNG 효율 미반영) · 폐지·준공이 늦어지면 상승 폭 축소</li>
+          <li><b>날씨</b>는 기준 기간과 같음 · <b>출력제어</b>는 모두 태양광 몫 · <b>자가용 태양광</b>도 사업용과 같은 속도로 증가</li>
           <li><b>ESS·양수</b> 확대로 낮 전기를 저장하면 최소 순부하가 내려가 SMP 하락 폭이 커질 수 있음</li>
         </ul>
       </div></div>
@@ -516,13 +522,14 @@ mk('mDem',{type:'line',data:{labels:DY.map(String),datasets:demSets()},
    scales:{x:{display:false},y:Object.assign(ax({min:540,max:610,ticks:{font:{size:15},stepSize:30},title:{display:true,text:'수요(TWh)',font:{size:15}}}),fit)}},plugins:[endLbl]});
  const S=[['cg_t','Upside·추세',C.ci,[]],['lin_t','Base·추세',C.blue,[6,4]],['cg_p','Upside·전기본',C.slateD,[]],['lin_p','Base·전기본',C.navy,[6,4]]];
  const ds=[line('실적',Y.map(y=>D.smpy[y]??(y===Y0?D.act:null)),C.ink,[],{noEnd:true,pointRadius:5})];
- S.forEach(([k,n,c,dash])=>ds.push(line(n,Y.map(y=>y<Y0?null:P[k][y].all),c,dash,{dk:k.slice(-1)})));
+ S.forEach(([k,n,c,dash])=>{ds.push(line(n,Y.map(y=>y<Y0?null:P[k][y].all),c,dash,{dk:k.slice(-1),sk:'n'}));
+   ds.push(line(n+'(반영)',Y.map(y=>y<Y0?null:P[k+'_s'][y].all),c,dash,{dk:k.slice(-1),sk:'s',borderWidth:3.5,pointStyle:'rectRot',pointRadius:5}))});
  const cS=mk('mSmpR',{type:'line',data:{labels:Y.map(y=>y===Y0?['2026','(기준)']:String(y)),datasets:ds},
   options:{layout:{padding:{right:170,top:24,bottom:4}},plugins:{legend:{display:false},vLabel:{on:true,only:[0],size:16,fmt:v=>f1(v)},tooltip:Object.assign({callbacks:{label:c=>c.raw==null?null:`SMP ${c.dataset.label} ${f1(c.raw)}원`}},tip)},
-   scales:{x:{offset:false,grid:noGrid,ticks:{font:big,maxRotation:0}},y:Object.assign(ax({min:100,max:116,ticks:{font:{size:15},stepSize:4},title:{display:true,text:'SMP(원/kWh)',font:{size:15}}}),fit)}},plugins:[endLbl]});
- const box=document.getElementById('mOpt');
- const apply=()=>{const on=[...box.querySelectorAll('input:checked')].map(x=>x.value);[cD,cS].forEach(ch=>{ch.data.datasets.forEach((d,i)=>ch.setDatasetVisibility(i,!d.dk||on.includes(d.dk)));ch.update()})};
- box.addEventListener('change',e=>{box.querySelectorAll('input').forEach(x=>x.checked=(x===e.target));apply()});
+   scales:{x:{offset:false,grid:noGrid,ticks:{font:big,maxRotation:0}},y:Object.assign(ax({min:100,max:120,ticks:{font:{size:15},stepSize:4},title:{display:true,text:'SMP(원/kWh)',font:{size:15}}}),fit)}},plugins:[endLbl]});
+ const box=document.getElementById('mOpt'),grp=v=>'tp'.includes(v)?'tp':'ns';
+ const apply=()=>{const on=[...box.querySelectorAll('input:checked')].map(x=>x.value);[cD,cS].forEach(ch=>{ch.data.datasets.forEach((d,i)=>ch.setDatasetVisibility(i,(!d.dk||on.includes(d.dk))&&(!d.sk||on.includes(d.sk))));ch.update()})};
+ box.addEventListener('change',e=>{const g=grp(e.target.value);box.querySelectorAll('input').forEach(x=>{if(grp(x.value)===g)x.checked=(x===e.target)});apply()});
  document.getElementById('mAll').addEventListener('click',()=>{box.querySelectorAll('input').forEach(x=>x.checked=true);apply()});
  apply();}
 

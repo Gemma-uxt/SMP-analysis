@@ -19,6 +19,7 @@ MINI_HTML = {}
 DGR = json.loads(Path("data/manual/demand_growth.json").read_text(encoding="utf-8"))
 SMPY = json.loads(Path("data/manual/smp_annual.json").read_text(encoding="utf-8"))
 KCUR = json.loads(Path("data/manual/curtail_kpx.json").read_text(encoding="utf-8"))
+SUPPLY = json.loads(Path("data/manual/supply_changes.json").read_text(encoding="utf-8"))
 SBASE = json.loads(Path("data/manual/scenario_base.json").read_text(encoding="utf-8"))
 GASM = {r["month"]: float(r["gas_won_per_gj"]) for r in csv.DictReader(open("data/manual/gas_price.csv", encoding="utf-8"))}
 STATE = DOCS / "data" / "reports.json"
@@ -363,16 +364,19 @@ def build_mini(sc, updated, end):
     exlab = f"{d_.month}월 {d_.day}일 {E['h']}~{E['h'] + 1}시"
     B = sc["base"]
     T = dict(act1=f"{sc['act']:.1f}", end=end, updated=updated, blab=B["lab"], gas=f"{B['gas']:,}", nR=f"{sc['nR']:,}", exlab=exlab, exday=f"{d_.month}월 {d_.day}일", exsc=f"{NM[E['sc']]} {tg}년", nmin=f1(kp["med"]))
-    v = [P[c][tg]["all"] for c in NM]
+    v = [P[c][tg]["all"] for c in NM]; vs = [P[c + "_s"][tg]["all"] for c in NM]
+    SP = sc["sup"][tg]; SU = SUPPLY
+    coalN = len(SU["coal"]); coalGW = sum(u["mw"] for u in SU["coal"]) / 1000; nucGW = sum(u["mw"] for u in SU["nuc"]) / 1000
+    supLab = f"석탄 {coalN}기({coalGW:.1f}GW) 폐지·새울 3·4호기({nucGW:.1f}GW) 준공"
     T["s1_msg"] = (f"{tg}년 연평균 SMP <span class=\"em\">{f1(min(v))}~{f1(max(v))}원</span> 추정 "
-                   f"(현재 {f1(act)}원) — 수요에 따라 SMP 변화 예상")
+                   f"(현재 {f1(act)}원) — 수요에 따라 SMP 변화 예상, 석탄 폐지·원전 준공 반영 시 <span class=\"em\">{f1(min(vs))}~{f1(max(vs))}원</span>")
     k = ""
     for c in ("cg_t", "lin_t", "cg_p", "lin_p"):
         r = P[c][tg]; dv = r["all"] - act
         k += (f'<div class="kc{"" if c.endswith("_t") else " g"}"><div class="n">{NM[c]}</div><div class="v">{f1(r["all"])}<small>원</small></div>'
               f'<div class="d">기준 대비 <b>{"+" if dv > 0 else "−"}{f1(abs(dv))}원</b> · 출력제어 {f2(r["curTWh"])}TWh</div></div>')
     T["s1_kpi"] = k
-    steps = [("STEP 1", "시나리오 수립", f"{tg}년 태양광 설비·수요가 기준 기간('25년 하반기~'26년 상반기)의 몇 배인지"),
+    steps = [("STEP 1", "시나리오 수립", f"{tg}년 태양광·수요가 기준 기간의 몇 배인지 + 석탄·원전 변화"),
              ("STEP 2", "2030년 순부하 추정", f"기준 기간 {sc['nR']:,}시간 순부하 + 수요 증가 − 태양광 증가"),
              ("STEP 3", "출력제어 적용", f"순부하가 최소 {f1(kp['med'])}GW 밑이면 그만큼 태양광 출력제어"),
              ("STEP 4", "SMP 찾기", "순부하가 비슷했던 기준 기간 40개 시간 평균"),
@@ -383,9 +387,9 @@ def build_mini(sc, updated, end):
     demD = {"t": f"수요 매년 +{sc['dg']['t']['raw'] * 100:.2f}%", "p": f"수요 매년 +{sc['dg']['p']['raw'] * 100:.2f}%"}
     scn = lambda c: f'{NM[c]}<span class="s">{capD[c.split("_")[0]]} · {demD[c.split("_")[1]]}</span>'
     def cell(c):
-        r = P[c][tg]
-        return (f'<td class="mx"><b>{f1(r["all"])}</b><span class="dv {"up" if r["all"] > act else "dn"}">현재 대비 {sg(r["all"] - act)}원</span>'
-                f'<span class="s">출력제어 {f2(r["curTWh"])}TWh</span></td>')
+        ln = lambda lab, r, cls: (f'<span class="ln {cls}"><i>{lab}</i><b>{f1(r["all"])}</b>'
+                                  f'<em class="{"up" if r["all"] > act else "dn"}">{sg(r["all"] - act)}</em></span>')
+        return f'<td class="mx">{ln("현행", P[c][tg], "")}{ln("석탄·원전", P[c + "_s"][tg], "s2")}</td>'
     T["s1_tbl"] = ('<colgroup><col style="width:64px"><col style="width:168px"><col><col></colgroup>'
                    '<thead><tr><th class="cx" colspan="2" rowspan="2">시나리오</th><th class="grp" colspan="2">전력수요 증가</th></tr><tr>'
                    f'<th>추세<span class="s">수요 매년 +{sc["dg"]["t"]["raw"] * 100:.2f}%</span></th>'
@@ -396,7 +400,8 @@ def build_mini(sc, updated, end):
                     f" (LNG 연평균 {B['gas']:,}원/GJ)")
     T["s1_note"] = (f"※ 시나리오 이름 = 태양광 설비·전력수요 · <b>Base</b>: 태양광이 최근 3년처럼 매년 같은 양(+{f1(sc['add'])}GW) 증가 · "
                     f"<b>Upside</b>: 매년 같은 비율(+{f1(sc['cagr'])}%) 증가 · <b>추세</b>: 수요가 최근 3년 판매량 추세대로 · "
-                    "<b>전기본</b>: 수요가 11차 전력수급기본계획대로 · 출력제어 = 2030년 한 해 태양광 출력제어량")
+                    "<b>전기본</b>: 수요가 11차 전력수급기본계획대로<br>"
+                    f"<b>현행</b>: 석탄·원전 설비가 기준 기간과 같음 · <b>석탄·원전</b>: {supLab} 반영('26~'30)")
     lo, hi = sc["nlb"][0], sc["nlb"][-1]
     T["s2_msg"] = (f"기준 기간 순부하 {lo[0]}GW 시간의 SMP는 평균 <span class=\"em\">{round(lo[1])}원</span>, "
                    f"{hi[0]}GW 시간은 {round(hi[1])}원 — 이 관계로 미래 SMP를 추정")
@@ -424,7 +429,9 @@ def build_mini(sc, updated, end):
                         f"<li><b>전기본</b>: 11차 전기본 최대수요 '23년 98.3 → '38년 129.3GW의 연평균</li>"
                         f"<li>배율 = (1 + 연 증가율)<sup>{n}</sup> (기준 기간 가운데 → {tg}년 평균, {n}년)</li>")
     T["s4_note"] = ("※ 설비는 <b>사업용 태양광 기준</b>(자가용 제외) · 태양광 배율 = {0}년 평균 설비 ÷ 기준 기간 평균 설비 · "
-                    "자가용·PPA 태양광도 같은 배율로 늘어난다고 가정").format(tg)
+                    "자가용·PPA 태양광도 같은 배율로 늘어난다고 가정").format(tg) + (
+        f"<br>※ 공급설비(석탄·원전 반영 시나리오): 석탄 {coalN}기 {coalGW:.1f}GW 폐지('26 1.5 · '27 2.6 · '28 1.5 · '29 2.0 · '30 1.0GW) · "
+        f"새울 3호기 1.4GW('26.10) · 4호기 1.4GW('27.3) 준공 · 신한울 3·4호기는 2033년이라 제외")
     T["s5_eq"] = (f'<div class="eb"><small>기준 순부하</small><b>{f2(E["nl"])}</b><i><a class="ax" href="#appxEx">예시 자료 보기 ▶</a></i></div><span class="op">+</span>'
                   f'<div class="eb up"><small>수요 증가분</small><b>{f2(E["dinc"])}</b><i>총수요 {f2(E["tot"])} × ({E["gd"]:.3f} − 1)</i></div><span class="op">−</span>'
                   f'<div class="eb dn"><small>태양광 증가분</small><b>{f2(E["sinc"])}</b><i>태양광 합계 {f2(E["sol"])} × ({E["k"]:.3f} − 1)</i></div><span class="op">=</span>'
@@ -445,16 +452,19 @@ def build_mini(sc, updated, end):
     T["s7_li"] = (f"<li>기준 기간 시간 중 순부하가 <b>{f2(E['ap'])}GW에 가장 가까운 40개</b>를 고름</li>"
                   + (f"<li>원칙은 <b>같은 달</b>에서 찾지만, {d_.month}월에는 이렇게 낮은 순부하가 거의 없어(하위 2% = {f1(E['mlo'])}GW) <b>기준 기간 전체</b>에서 찾음</li>"
                      if not E["month_used"] else f"<li><b>같은 달({d_.month}월)</b> 시간에서 찾음 — 계절마다 연료비·발전기 상황이 달라서</li>")
-                  + "<li>그 40개 시간의 실제 SMP를 평균</li>")
+                  + "<li>그 40개 시간의 실제 SMP를 평균</li>"
+                  + f"<li><b>석탄·원전 반영</b> 시 석탄 폐지만큼 높게·원전 준공만큼 낮게 옮겨 찾음</li>")
     T["s7_rows"] = (f'<tr><td class="rh">40개 시간 순부하</td><td class="r"><b>{f1(min(nls))}~{f1(max(nls))}</b>GW</td></tr>'
                     f'<tr><td class="rh">40개 시간 SMP</td><td class="r"><b>{f1(min(sm))}~{f1(max(sm))}</b>원</td></tr>'
                     f'<tr class="key"><td>추정 SMP (평균)</td><td class="r"><b>{f1(E["nbavg"])}</b>원</td></tr>')
-    T["s8_msg"] = f"모든 시간·시나리오·연도에 STEP 1~4를 반복해 평균 → {tg}년 <span class=\"em\">{f1(min(v))}~{f1(max(v))}원</span>"
+    T["s8_msg"] = (f"모든 시간·시나리오·연도에 STEP 1~4를 반복해 평균 → {tg}년 <span class=\"em\">{f1(min(v))}~{f1(max(v))}원</span>"
+                   f", 석탄 폐지·원전 준공 반영 시 <span class=\"em\">{f1(min(vs))}~{f1(max(vs))}원</span>")
     T["s8_rows"] = "".join(f'<tr><td class="rh">{NM[c]}</td><td class="r"><b>{f1(P[c][tg]["all"])}</b></td><td class="r">{f1(P[c][tg]["day"])}</td>'
                            f'<td class="r">{f2(P[c][tg]["curTWh"])}TWh<span class="s">태양광의 {f1(P[c][tg]["curPct"])}%</span></td></tr>' for c in ("cg_t", "lin_t", "cg_p", "lin_p"))
     T["s8_box"] = (f"추세 수요면 태양광 효과로 SMP 하락, 전기본 수요면 수요 증가 효과가 더 커서 상승 · "
                    f"{f1(kp['med'])}GW 밑으로 남는 전기는 출력제어")
-    T["s8_note"] = (f"※ Base/Upside = 태양광 매년 +{f1(sc['add'])}GW / +{f1(sc['cagr'])}% · 추세/전기본 = 수요 매년 +{sc['dg']['t']['raw'] * 100:.2f}% / +{sc['dg']['p']['raw'] * 100:.2f}% · 2025년 = 한전 결산 연평균 SMP · 기준 = {B['lab']} 실적 평균 · 시나리오 연평균 = 기준 기간 {sc['nR']:,}시간 평균 · 원/kWh")
+    T["s8_note"] = (f"※ Base/Upside = 태양광 매년 +{f1(sc['add'])}GW / +{f1(sc['cagr'])}% · 추세/전기본 = 수요 매년 +{sc['dg']['t']['raw'] * 100:.2f}% / +{sc['dg']['p']['raw'] * 100:.2f}% · 2025년 = 한전 결산 연평균 SMP · 기준 = {B['lab']} 실적 평균 · 시나리오 연평균 = 기준 기간 {sc['nR']:,}시간 평균 · 원/kWh<br>"
+                   "※ 석탄 폐지: 기후솔루션(2026)·정부 석탄발전 폐지 로드맵(2026.9) · 원전 준공: 원안위 하반기 업무계획(2026.6, 새울3 '26.10)·머니투데이(2026.5, 새울4 '27.3)")
     T["s9_msg"] = f"같은 방법으로 기준 기간을 다시 계산하면 월평균 SMP 오차 <span class=\"em\">±{f1(sc['err'])}원</span> 이내"
     DH = DGR.get("hist", {}); hy = sorted(int(y) for y in DH if y.isdigit())
     demd = {"act": {y: DH[str(y)] for y in hy}}
@@ -555,17 +565,30 @@ def scenario(year, b, a=None):
     YRS = list(range(year, target + 1))
     res = {}
     DG = {k: v["rate"] for k, v in DGR.items() if k in ("t", "p")}
-    for (cp, fe), (dk, g) in [(c_, d_) for c_ in (("lin", lin_end), ("cg", cg_end)) for d_ in DG.items()]:
-        c = f"{cp}_{dk}"
+    # 공급설비 변화(석탄 폐지·원전 준공): 연평균 GW. 기준 기간 이후 변화만 셈
+    def coal_out(y):  # 그 해 평균 폐지 누적
+        return sum(u["mw"] * (1 if u["y"] < y else 0.5 if u["y"] == y else 0) for u in SUPPLY["coal"])
+    def nuc_in(y):  # 그 해 평균 신규 원전
+        t = 0
+        for u in SUPPLY["nuc"]:
+            sy, sm = int(u["start"][:4]), int(u["start"][5:7])
+            t += u["mw"] * (1 if sy < y else (13 - sm) / 12 if sy == y else 0)
+        return t
+    SUP = {y: dict(coal=coal_out(y) if y > year else 0, nuc=nuc_in(y) if y > year else 0) for y in YRS}
+    for (cp, fe), (dk, g), sv in [(c_, d_, s_) for c_ in (("lin", lin_end), ("cg", cg_end)) for d_ in DG.items() for s_ in ("", "_s")]:
+        c = f"{cp}_{dk}{sv}"
         # 기준(실적 기간) = 기간 가운데 시점 설비, 미래 연도 = 그 해 평균(연중 가운데) 설비
         eff = {y: fe(y - 1) + (fe(y) - fe(y - 1)) * (fr if y == year else 0.5) for y in YRS}
         res[c] = {}
         for y in YRS:
             k = eff[y] / eff[year]; gd = (1 + g) ** ((y - year) + 0.5 - fr) if y > year else 1.0; out = []; nls = []
+            NA = SUP[y]["nuc"] * SUPPLY["nuc_cf"] if sv else 0       # 신규 원전: 늘 켜져 있는 몫
+            SH = (SUP[y]["coal"] * SUPPLY["coal_avail"] - NA) if sv else 0  # 가격 찾을 때 순부하를 이만큼 옮김
             for r in R:
                 nl = r["nl"] + (gd - 1) * r["tot"] - (k - 1) * r["sol"]
-                fl = FL(r)
-                out.append((r, price(r["m"], nl, r["d"], fl), max(0, fl - nl))); nls.append(max(nl, fl))
+                fl = FL(r) + NA   # 원전은 줄이기 어려워 최소 순부하가 그만큼 올라감
+                pr = price(r["m"], max(nl, fl) + SH, r["d"], 0) if sv else price(r["m"], nl, r["d"], fl)
+                out.append((r, pr, max(0, fl - nl))); nls.append(max(nl, fl))
             A = lambda f: round(mean(p for r, p, cu in out if f(r)), 1)
             res[c][y] = dict(k=round(k, 3), gd=round(gd, 3), all=A(lambda r: True),
                              totGW=round(mean(gd * r["tot"] for r in R) / 1000, 1), nlGW=round(mean(nls) / 1000, 1), day=A(lambda r: 9 <= r["h"] <= 16),
@@ -631,7 +654,7 @@ def scenario(year, b, a=None):
                 target=target, res=res, mins=mins, minr=minr, minh=minh, lowinfo=lowinfo, smpy=SMPY["values"], dg={k: dict(v, rate=round(v["rate"] * 100, 1), raw=v["rate"]) for k, v in DGR.items() if k in ("t", "p")},
                 demh={k: v for k, v in DGR.get("hist", {}).items() if not k.startswith("_")}, low_nl=[round(low[0]["nl"] / 1000, 1), round(low[-1]["nl"] / 1000, 1)],
                 low_smp=[round(lowp[len(lowp) // 4]), round(lowp[len(lowp) * 3 // 4])],
-                act=round(mean(r["smp"] for r in R), 1), nlb=nlb, kpx=kpx, example=example, rep=rep, nR=len(R),
+                act=round(mean(r["smp"] for r in R), 1), nlb=nlb, kpx=kpx, example=example, rep=rep, nR=len(R), sup={y: {k_: round(v_ / 1000, 2) for k_, v_ in d_.items()} for y, d_ in SUP.items()},
                 base=dict(start=a, end=b, lab=SBASE.get("lab", f"{a}~{b}") if a == SBASE.get("start") else f"{a}~{b}",
                           short=SBASE.get("short", ""), gas=round(mean(GASM[m_] for m_ in sorted(am) if m_ in GASM)) if any(m_ in GASM for m_ in am) else None))
 
@@ -846,7 +869,7 @@ def text(m, lab, per, state, final, cut, cur, prv, lyr, N, Pm, mom, mx, mn, at, 
     # 5 시나리오
     y0, tg = sc["year"], sc["target"]
     L, G = sc["res"]["lin_t"], sc["res"]["cg_t"]
-    RS = list(sc["res"].values())
+    RS = [x for k_, x in sc["res"].items() if not k_.endswith("_s")]
     def r4(f):  # 4개 시나리오 범위
         v = [f(x) for x in RS]
         return min(v), max(v)
