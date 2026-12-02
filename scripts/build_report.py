@@ -389,7 +389,7 @@ def build_mini(sc, updated, end):
     def cell(c):
         ln = lambda lab, r, cls: (f'<span class="ln {cls}"><i>{lab}</i><b>{f1(r["all"])}</b>'
                                   f'<em class="{"up" if r["all"] > act else "dn"}">{sg(r["all"] - act)}</em></span>')
-        return f'<td class="mx">{ln("현행", P[c][tg], "")}{ln("석탄·원전", P[c + "_s"][tg], "s2")}</td>'
+        return f'<td class="mx">{ln("현행", P[c][tg], "")}{ln("석탄폐지·<br>원전증설 반영 시", P[c + "_s"][tg], "s2")}</td>'
     T["s1_tbl"] = ('<colgroup><col style="width:64px"><col style="width:168px"><col><col></colgroup>'
                    '<thead><tr><th class="cx" colspan="2" rowspan="2">시나리오</th><th class="grp" colspan="2">전력수요 증가</th></tr><tr>'
                    f'<th>추세<span class="s">수요 매년 +{sc["dg"]["t"]["raw"] * 100:.2f}%</span></th>'
@@ -401,7 +401,7 @@ def build_mini(sc, updated, end):
     T["s1_note"] = (f"※ 시나리오 이름 = 태양광 설비·전력수요 · <b>Base</b>: 태양광이 최근 3년처럼 매년 같은 양(+{f1(sc['add'])}GW) 증가 · "
                     f"<b>Upside</b>: 매년 같은 비율(+{f1(sc['cagr'])}%) 증가 · <b>추세</b>: 수요가 최근 3년 판매량 추세대로 · "
                     "<b>전기본</b>: 수요가 11차 전력수급기본계획대로<br>"
-                    f"<b>현행</b>: 석탄·원전 설비가 기준 기간과 같음 · <b>석탄·원전</b>: {supLab} 반영('26~'30)")
+                    f"<b>현행</b>: 석탄·원전 설비가 기준 기간과 같음 · <b>석탄폐지·원전증설 반영 시</b>: {supLab} 반영('26~'30)")
     lo, hi = sc["nlb"][0], sc["nlb"][-1]
     T["s2_msg"] = (f"기준 기간 순부하 {lo[0]}GW 시간의 SMP는 평균 <span class=\"em\">{round(lo[1])}원</span>, "
                    f"{hi[0]}GW 시간은 {round(hi[1])}원 — 이 관계로 미래 SMP를 추정")
