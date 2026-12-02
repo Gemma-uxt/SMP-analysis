@@ -173,6 +173,13 @@ table.t{font-size:19px} .t td,.t th{padding:8px 12px}
 @media print{.eq .eb.hl{-webkit-print-color-adjust:exact}}
 
 .vsteps{display:flex;flex-direction:column}
+.vsteps.big .vs{padding:11px 0;gap:20px} .vsteps.big .vs .no{flex:0 0 96px;font-size:17px;padding:6px 0}
+.vsteps.big .vs .tt{flex:0 0 230px;font-size:22px} .vsteps.big .vs .tx2{flex-direction:row;align-items:center;gap:10px;flex:1}
+.vsteps.big .vs .dd{display:flex;flex-direction:column;gap:3px} .vsteps.big .vs .ds{font-size:18px}
+.vsteps.big .vs .ds2{font-size:16px;color:var(--navy);font-weight:600} .vsteps.big .vs .ds2 b{background:var(--tint);padding:1px 6px;margin-right:6px;font-weight:800}
+.t.mx4.wide td.mx{padding:3px 10px} .t.mx4.wide td.mx .ln i{flex:0 0 200px;font-size:16px;line-height:1.2}
+.t.mx4.wide td.mx .ln b{font-size:30px} .t.mx4.wide td.mx .ln em{flex:0 0 52px;font-size:17px} .t.mx4.wide td.mx .ln{gap:14px}
+.t.mx4.wide td.mx .ln+.ln{margin-top:2px;padding-top:2px}
 .vs{display:flex;gap:14px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)} .vs:last-child{border-bottom:0}
 .vs .no{flex:0 0 78px;background:var(--navy);color:#fff;font-size:15px;font-weight:800;text-align:center;padding:4px 0}
 .vs .tx2{display:flex;flex-direction:column;line-height:1.35} .vs .tt{font-size:19px;font-weight:800;color:var(--navy)} .vs .ds{font-size:16px;color:var(--ink2)}
@@ -212,7 +219,7 @@ a.ax{font-size:16px;font-weight:700;color:var(--ci);text-decoration:none;white-s
     <h1>태양광 확대 시<br><span class="b">SMP 전망</span></h1>
     <div class="sub">2030년 SMP를 어떻게 추정했는지 한 단계씩 따라가기</div>
     <div class="pills"><span>기준 기간 2025.7~2026.6 · 8,760시간</span><span>2030년까지 · 시나리오 4개</span></div>
-    <div class="note" style="margin-top:16px">자동 작성 2026-12-02 15:11</div>
+    <div class="note" style="margin-top:16px">자동 작성 2026-12-02 15:56</div>
   </div>
   <div class="rt">
     <svg viewBox="0 0 560 520" aria-label="태양광 설비 증가와 SMP 일러스트">
@@ -234,30 +241,34 @@ a.ax{font-size:16px;font-weight:700;color:var(--ci);text-decoration:none;white-s
 </section>
 
 <!--MS-->
-<!-- 요약 -->
+<!-- 요약 1: 계산 순서 -->
 <section class="slide">
-  <div class="hd"><span class="pno">요약</span><span class="pt">결론과 계산 순서</span></div>
-  <div class="msg">2030년 연평균 SMP <span class="em">104.7~112.2원</span> 추정 (현재 107.7원) — 수요에 따라 SMP 변화 예상, 석탄 폐지·원전 준공 반영 시 <span class="em">110.1~116.7원</span></div>
+  <div class="hd"><span class="pno">요약</span><span class="pt">계산 순서</span></div>
+  <div class="msg">기준 기간('25년 하반기~'26년 상반기) 8,760시간 실적에서 출발해 <span class="em">5단계</span>로 2030년 연평균 SMP를 추정</div>
   <div class="bd">
-    <div class="row f1">
-      <div class="card" style="width:500px"><div class="cb">
-        <div class="sh"><span>계산 순서</span><small>다음 장부터 예시로 설명</small></div>
-        <div class="vsteps"><div class="vs"><span class="no">STEP 1</span><span class="tx2"><span class="tt">시나리오 수립</span><span class="ds">2030년 태양광·수요가 기준 기간의 몇 배인지 + 석탄·원전 변화</span></span></div><div class="vs"><span class="no">STEP 2</span><span class="tx2"><span class="tt">2030년 순부하 추정</span><span class="ds">기준 기간 8,760시간 순부하 + 수요 증가 − 태양광 증가</span></span></div><div class="vs"><span class="no">STEP 3</span><span class="tx2"><span class="tt">출력제어 적용</span><span class="ds">순부하가 최소 31.3GW 밑이면 그만큼 태양광 출력제어</span></span></div><div class="vs"><span class="no">STEP 4</span><span class="tx2"><span class="tt">SMP 찾기</span><span class="ds">순부하가 비슷했던 기준 기간 40개 시간 평균</span></span></div><div class="vs"><span class="no">STEP 5</span><span class="tx2"><span class="tt">평균</span><span class="ds">모든 시간 평균 = 연평균 SMP</span></span></div></div>
-      </div></div>
-      <div class="card f1"><div class="cb">
-        <div class="sh"><span>2030년 연평균 SMP 전망</span><small>원/kWh</small></div>
-        <table class="t mx4"><colgroup><col style="width:64px"><col style="width:168px"><col><col></colgroup><thead><tr><th class="cx" colspan="2" rowspan="2">시나리오</th><th class="grp" colspan="2">전력수요 증가</th></tr><tr><th>추세<span class="s">수요 매년 +0.09%</span></th><th>전기본<span class="s">수요 매년 +1.85%</span></th></tr></thead><tbody><tr><td class="grp" rowspan="2">태양광<br>설비<br>증가</td><td class="rh">Base<span class="s">태양광 매년 +3.3GW<br>2030년 47.1GW</span></td><td class="mx"><span class="ln "><i>현행</i><b>105.8</b><em class="dn">−1.9</em></span><span class="ln s2"><i>석탄폐지·<br>원전증설<br>반영 시</i><b>111.3</b><em class="up">+3.6</em></span></td><td class="mx"><span class="ln "><i>현행</i><b>112.2</b><em class="up">+4.5</em></span><span class="ln s2"><i>석탄폐지·<br>원전증설<br>반영 시</i><b>116.7</b><em class="up">+9.0</em></span></td></tr><tr><td class="rh">Upside<span class="s">태양광 매년 +13.6%<br>2030년 58.3GW</span></td><td class="mx"><span class="ln "><i>현행</i><b>104.7</b><em class="dn">−3.0</em></span><span class="ln s2"><i>석탄폐지·<br>원전증설<br>반영 시</i><b>110.1</b><em class="up">+2.4</em></span></td><td class="mx"><span class="ln "><i>현행</i><b>110.8</b><em class="up">+3.1</em></span><span class="ln s2"><i>석탄폐지·<br>원전증설<br>반영 시</i><b>115.4</b><em class="up">+7.7</em></span></td></tr></tbody></table>
-        <div class="bx" style="margin-top:auto">현재 SMP <b>107.7원</b> — '25년 하반기~'26년 상반기 실적 평균 (기준 기간)</div>
-      </div></div>
-    </div>
-    <div class="note">※ 시나리오 이름 = 태양광 설비·전력수요 · <b>Base</b>: 태양광이 최근 3년처럼 매년 같은 양(+3.3GW) 증가 · <b>Upside</b>: 매년 같은 비율(+13.6%) 증가 · <b>추세</b>: 수요가 최근 3년 판매량 추세대로 · <b>전기본</b>: 수요가 11차 전력수급기본계획대로<br><b>현행</b>: 석탄·원전 설비가 기준 기간과 같음 · <b>석탄폐지·원전증설 반영 시</b>: 석탄 17기(8.6GW) 폐지·새울 3·4호기(2.8GW) 준공 반영('26~'30)</div>
+    <div class="card f1"><div class="cb">
+      <div class="sh"><span>계산 순서</span><small>다음 장부터 예시로 설명</small></div>
+      <div class="vsteps big"><div class="vs"><span class="no">STEP 1</span><span class="tx2"><span class="tt">시나리오 수립</span><span class="dd"><span class="ds">2030년 태양광 설비·전력수요가 기준 기간의 몇 배인지 정함</span><span class="ds2"><b>석탄폐지·원전증설 반영 시</b>석탄 폐지 8.1GW · 원전 증설 2.8GW (2030년 연평균)</span></span></span></div><div class="vs"><span class="no">STEP 2</span><span class="tx2"><span class="tt">2030년 순부하 추정</span><span class="dd"><span class="ds">기준 기간 8,760시간 각각: 순부하 + 수요 증가분 − 태양광 증가분</span></span></span></div><div class="vs"><span class="no">STEP 3</span><span class="tx2"><span class="tt">출력제어 적용</span><span class="dd"><span class="ds">순부하가 최소 31.3GW 밑이면 그만큼 태양광 출력제어</span><span class="ds2"><b>석탄폐지·원전증설 반영 시</b>최소 순부하를 원전 증설분만큼 높여 33.8GW (원전은 출력 조절이 어려움)</span></span></span></div><div class="vs"><span class="no">STEP 4</span><span class="tx2"><span class="tt">SMP 찾기</span><span class="dd"><span class="ds">순부하가 비슷했던 기준 기간 40개 시간의 SMP 평균</span><span class="ds2"><b>석탄폐지·원전증설 반영 시</b>석탄 폐지분 +6.9GW, 원전 증설분 −2.5GW만큼 순부하를 옮겨서 찾음</span></span></span></div><div class="vs"><span class="no">STEP 5</span><span class="tx2"><span class="tt">평균</span><span class="dd"><span class="ds">8,760시간 SMP 평균 = 2030년 연평균 SMP (시나리오·연도마다 반복)</span></span></span></div></div>
+      <div class="bx" style="margin-top:auto">기준 기간: <b>'25년 하반기~'26년 상반기</b>(2025.7~2026.6) 실적 — 2026년 하반기 LNG 급등 전 1년 (LNG 연평균 16,936원/GJ)</div>
+    </div></div>
   </div>
   <div class="ft"><span class="pg"></span></div>
 </section>
 
-
-
-
+<!-- 요약 2: 결론 -->
+<section class="slide">
+  <div class="hd"><span class="pno">요약</span><span class="pt">결론</span></div>
+  <div class="msg">2030년 연평균 SMP <span class="em">104.7~112.2원</span> 추정 (현재 107.7원) — 수요에 따라 SMP 변화 예상, 석탄 폐지·원전 준공 반영 시 <span class="em">110.1~116.7원</span></div>
+  <div class="bd">
+    <div class="card f1"><div class="cb">
+      <div class="sh"><span>2030년 연평균 SMP 전망</span><small>원/kWh</small></div>
+      <table class="t mx4 wide"><colgroup><col style="width:64px"><col style="width:168px"><col><col></colgroup><thead><tr><th class="cx" colspan="2" rowspan="2">시나리오</th><th class="grp" colspan="2">전력수요 증가</th></tr><tr><th>추세<span class="s">수요 매년 +0.09%</span></th><th>전기본<span class="s">수요 매년 +1.85%</span></th></tr></thead><tbody><tr><td class="grp" rowspan="2">태양광<br>설비<br>증가</td><td class="rh">Base<span class="s">태양광 매년 +3.3GW<br>2030년 47.1GW</span></td><td class="mx"><span class="ln "><i>현행</i><b>105.8</b><em class="dn">−1.9</em></span><span class="ln s2"><i>석탄폐지·원전증설 반영 시</i><b>111.3</b><em class="up">+3.6</em></span></td><td class="mx"><span class="ln "><i>현행</i><b>112.2</b><em class="up">+4.5</em></span><span class="ln s2"><i>석탄폐지·원전증설 반영 시</i><b>116.7</b><em class="up">+9.0</em></span></td></tr><tr><td class="rh">Upside<span class="s">태양광 매년 +13.6%<br>2030년 58.3GW</span></td><td class="mx"><span class="ln "><i>현행</i><b>104.7</b><em class="dn">−3.0</em></span><span class="ln s2"><i>석탄폐지·원전증설 반영 시</i><b>110.1</b><em class="up">+2.4</em></span></td><td class="mx"><span class="ln "><i>현행</i><b>110.8</b><em class="up">+3.1</em></span><span class="ln s2"><i>석탄폐지·원전증설 반영 시</i><b>115.4</b><em class="up">+7.7</em></span></td></tr></tbody></table>
+      <div class="bx" style="margin-top:auto">현재 SMP <b>107.7원</b> — '25년 하반기~'26년 상반기 실적 평균 (기준 기간)</div>
+    </div></div>
+    <div class="note">※ 시나리오 이름 = 태양광 설비·전력수요 · <b>Base</b>: 태양광이 최근 3년처럼 매년 같은 양(+3.3GW) 증가 · <b>Upside</b>: 매년 같은 비율(+13.6%) 증가 · <b>추세</b>: 수요가 최근 3년 판매량 추세대로 · <b>전기본</b>: 수요가 11차 전력수급기본계획대로<br><b>현행</b>: 석탄·원전 설비가 기준 기간과 같음 · <b>석탄폐지·원전증설 반영 시</b>: 석탄 17기(8.6GW) 폐지·새울 3·4호기(2.8GW) 준공 반영('26~'30)</div>
+  </div>
+  <div class="ft"><span class="pg"></span></div>
+</section>
 
 <!-- STEP 2 -->
 <section class="slide">
@@ -315,7 +326,7 @@ a.ax{font-size:16px;font-weight:700;color:var(--ci);text-decoration:none;white-s
         </ul>
       </div></div>
     </div>
-    <div class="note">※ KPX ‘육지 출력제어 실적 안내’ 중 제어사유에 ‘전력수급 제약’이 있는 기준 기간 16일, 각 날 낮 순부하 최저 · 중앙값 31.3GW (범위 28.8~36.6GW) · 2/17(설 연휴, 26.1GW)은 사유가 ‘전력망 제약’뿐이라 제외</div>
+    <div class="note">※ KPX ‘육지 출력제어 실적 안내’ 중 제어사유에 ‘전력수급 제약’이 있는 기준 기간 16일, 각 날 낮 순부하 최저 · 중앙값 31.3GW (범위 28.8~36.6GW) · 2/17(설 연휴, 26.1GW)은 사유가 ‘전력망 제약’뿐이라 제외<br>※ 석탄폐지·원전증설 반영 시: 원전은 출력 조절이 어려워 최소 순부하를 원전 증설분(2.5GW)만큼 높여 33.8GW 적용</div>
   </div>
   <div class="ft"><span class="pg"></span></div>
 </section>

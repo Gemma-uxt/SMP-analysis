@@ -173,6 +173,13 @@ table.t{font-size:19px} .t td,.t th{padding:8px 12px}
 @media print{.eq .eb.hl{-webkit-print-color-adjust:exact}}
 
 .vsteps{display:flex;flex-direction:column}
+.vsteps.big .vs{padding:11px 0;gap:20px} .vsteps.big .vs .no{flex:0 0 96px;font-size:17px;padding:6px 0}
+.vsteps.big .vs .tt{flex:0 0 230px;font-size:22px} .vsteps.big .vs .tx2{flex-direction:row;align-items:center;gap:10px;flex:1}
+.vsteps.big .vs .dd{display:flex;flex-direction:column;gap:3px} .vsteps.big .vs .ds{font-size:18px}
+.vsteps.big .vs .ds2{font-size:16px;color:var(--navy);font-weight:600} .vsteps.big .vs .ds2 b{background:var(--tint);padding:1px 6px;margin-right:6px;font-weight:800}
+.t.mx4.wide td.mx{padding:3px 10px} .t.mx4.wide td.mx .ln i{flex:0 0 200px;font-size:16px;line-height:1.2}
+.t.mx4.wide td.mx .ln b{font-size:30px} .t.mx4.wide td.mx .ln em{flex:0 0 52px;font-size:17px} .t.mx4.wide td.mx .ln{gap:14px}
+.t.mx4.wide td.mx .ln+.ln{margin-top:2px;padding-top:2px}
 .vs{display:flex;gap:14px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)} .vs:last-child{border-bottom:0}
 .vs .no{flex:0 0 78px;background:var(--navy);color:#fff;font-size:15px;font-weight:800;text-align:center;padding:4px 0}
 .vs .tx2{display:flex;flex-direction:column;line-height:1.35} .vs .tt{font-size:19px;font-weight:800;color:var(--navy)} .vs .ds{font-size:16px;color:var(--ink2)}
@@ -234,30 +241,34 @@ a.ax{font-size:16px;font-weight:700;color:var(--ci);text-decoration:none;white-s
 </section>
 
 <!--MS-->
-<!-- 요약 -->
+<!-- 요약 1: 계산 순서 -->
 <section class="slide">
-  <div class="hd"><span class="pno">요약</span><span class="pt">결론과 계산 순서</span></div>
-  <div class="msg">{{s1_msg}}</div>
+  <div class="hd"><span class="pno">요약</span><span class="pt">계산 순서</span></div>
+  <div class="msg">{{s0_msg}}</div>
   <div class="bd">
-    <div class="row f1">
-      <div class="card" style="width:500px"><div class="cb">
-        <div class="sh"><span>계산 순서</span><small>다음 장부터 예시로 설명</small></div>
-        <div class="vsteps">{{s1_steps}}</div>
-      </div></div>
-      <div class="card f1"><div class="cb">
-        <div class="sh"><span>2030년 연평균 SMP 전망</span><small>원/kWh</small></div>
-        <table class="t mx4">{{s1_tbl}}</table>
-        <div class="bx" style="margin-top:auto">현재 SMP <b>{{act1}}원</b> — '25년 하반기~'26년 상반기 실적 평균 (기준 기간)</div>
-      </div></div>
-    </div>
-    <div class="note">{{s1_note}}</div>
+    <div class="card f1"><div class="cb">
+      <div class="sh"><span>계산 순서</span><small>다음 장부터 예시로 설명</small></div>
+      <div class="vsteps big">{{s1_steps}}</div>
+      <div class="bx" style="margin-top:auto">{{s1_base}}</div>
+    </div></div>
   </div>
   <div class="ft"><span class="pg"></span></div>
 </section>
 
-
-
-
+<!-- 요약 2: 결론 -->
+<section class="slide">
+  <div class="hd"><span class="pno">요약</span><span class="pt">결론</span></div>
+  <div class="msg">{{s1_msg}}</div>
+  <div class="bd">
+    <div class="card f1"><div class="cb">
+      <div class="sh"><span>2030년 연평균 SMP 전망</span><small>원/kWh</small></div>
+      <table class="t mx4 wide">{{s1_tbl}}</table>
+      <div class="bx" style="margin-top:auto">현재 SMP <b>{{act1}}원</b> — '25년 하반기~'26년 상반기 실적 평균 (기준 기간)</div>
+    </div></div>
+    <div class="note">{{s1_note}}</div>
+  </div>
+  <div class="ft"><span class="pg"></span></div>
+</section>
 
 <!-- STEP 2 -->
 <section class="slide">

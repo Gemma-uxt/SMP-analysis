@@ -376,12 +376,19 @@ def build_mini(sc, updated, end):
         k += (f'<div class="kc{"" if c.endswith("_t") else " g"}"><div class="n">{NM[c]}</div><div class="v">{f1(r["all"])}<small>원</small></div>'
               f'<div class="d">기준 대비 <b>{"+" if dv > 0 else "−"}{f1(abs(dv))}원</b> · 출력제어 {f2(r["curTWh"])}TWh</div></div>')
     T["s1_kpi"] = k
-    steps = [("STEP 1", "시나리오 수립", f"{tg}년 태양광·수요가 기준 기간의 몇 배인지 + 석탄·원전 변화"),
-             ("STEP 2", "2030년 순부하 추정", f"기준 기간 {sc['nR']:,}시간 순부하 + 수요 증가 − 태양광 증가"),
-             ("STEP 3", "출력제어 적용", f"순부하가 최소 {f1(kp['med'])}GW 밑이면 그만큼 태양광 출력제어"),
-             ("STEP 4", "SMP 찾기", "순부하가 비슷했던 기준 기간 40개 시간 평균"),
-             ("STEP 5", "평균", "모든 시간 평균 = 연평균 SMP")]
-    T["s1_steps"] = "".join(f'<div class="vs"><span class="no">{a}</span><span class="tx2"><span class="tt">{b}</span><span class="ds">{c}</span></span></div>' for a, b, c in steps)
+    cS, nS = SP["coal"] * SU["coal_avail"], SP["nuc"] * SU["nuc_cf"]
+    steps = [("STEP 1", "시나리오 수립", f"{tg}년 태양광 설비·전력수요가 기준 기간의 몇 배인지 정함",
+              f"석탄 폐지 {f1(SP['coal'])}GW · 원전 증설 {f1(SP['nuc'])}GW ({tg}년 연평균)"),
+             ("STEP 2", f"{tg}년 순부하 추정", f"기준 기간 {sc['nR']:,}시간 각각: 순부하 + 수요 증가분 − 태양광 증가분", ""),
+             ("STEP 3", "출력제어 적용", f"순부하가 최소 {f1(kp['med'])}GW 밑이면 그만큼 태양광 출력제어",
+              f"최소 순부하를 원전 증설분만큼 높여 {f1(kp['med'] + nS)}GW (원전은 출력 조절이 어려움)"),
+             ("STEP 4", "SMP 찾기", "순부하가 비슷했던 기준 기간 40개 시간의 SMP 평균",
+              f"석탄 폐지분 +{f1(cS)}GW, 원전 증설분 −{f1(nS)}GW만큼 순부하를 옮겨서 찾음"),
+             ("STEP 5", "평균", f"{sc['nR']:,}시간 SMP 평균 = {tg}년 연평균 SMP (시나리오·연도마다 반복)", "")]
+    T["s1_steps"] = "".join(f'<div class="vs"><span class="no">{a}</span><span class="tx2"><span class="tt">{b}</span><span class="dd"><span class="ds">{c}</span>'
+                            + (f'<span class="ds2"><b>석탄폐지·원전증설 반영 시</b>{d}</span>' if d else "") + '</span></span></div>' for a, b, c, d in steps)
+    T["s0_msg"] = (f"기준 기간('25년 하반기~'26년 상반기) {sc['nR']:,}시간 실적에서 출발해 "
+                   f"<span class=\"em\">5단계</span>로 {tg}년 연평균 SMP를 추정")
     sg = lambda x: ("+" if x > 0 else "−") + f1(abs(x))
     capD = {"cg": f"태양광 매년 +{f1(sc['cagr'])}%", "lin": f"태양광 매년 +{f1(sc['add'])}GW"}
     demD = {"t": f"수요 매년 +{sc['dg']['t']['raw'] * 100:.2f}%", "p": f"수요 매년 +{sc['dg']['p']['raw'] * 100:.2f}%"}
@@ -389,7 +396,7 @@ def build_mini(sc, updated, end):
     def cell(c):
         ln = lambda lab, r, cls: (f'<span class="ln {cls}"><i>{lab}</i><b>{f1(r["all"])}</b>'
                                   f'<em class="{"up" if r["all"] > act else "dn"}">{sg(r["all"] - act)}</em></span>')
-        return f'<td class="mx">{ln("현행", P[c][tg], "")}{ln("석탄폐지·<br>원전증설<br>반영 시", P[c + "_s"][tg], "s2")}</td>'
+        return f'<td class="mx">{ln("현행", P[c][tg], "")}{ln("석탄폐지·원전증설 반영 시", P[c + "_s"][tg], "s2")}</td>'
     T["s1_tbl"] = ('<colgroup><col style="width:64px"><col style="width:168px"><col><col></colgroup>'
                    '<thead><tr><th class="cx" colspan="2" rowspan="2">시나리오</th><th class="grp" colspan="2">전력수요 증가</th></tr><tr>'
                    f'<th>추세<span class="s">수요 매년 +{sc["dg"]["t"]["raw"] * 100:.2f}%</span></th>'
@@ -444,7 +451,8 @@ def build_mini(sc, updated, end):
                     f'<tr class="sum"><td>태양광 출력제어</td><td class="r"><b>{f2(E["cut"])}</b><span class="s">최소 − 새 순부하</span></td></tr>'
                     f'<tr class="key"><td>적용 순부하</td><td class="r"><b>{f2(E["ap"])}</b><span class="s">둘 중 큰 값</span></td></tr>')
     T["s6_note"] = (f"※ KPX ‘육지 출력제어 실적 안내’ 중 제어사유에 ‘전력수급 제약’이 있는 기준 기간 {len(kp['days'])}일, 각 날 낮 순부하 최저 · "
-                    f"중앙값 {f1(kp['med'])}GW (범위 {f1(kp['lo'])}~{f1(kp['hi'])}GW) · 2/17(설 연휴, {f1(kp['ymin'])}GW)은 사유가 ‘전력망 제약’뿐이라 제외")
+                    f"중앙값 {f1(kp['med'])}GW (범위 {f1(kp['lo'])}~{f1(kp['hi'])}GW) · 2/17(설 연휴, {f1(kp['ymin'])}GW)은 사유가 ‘전력망 제약’뿐이라 제외"
+                    f"<br>※ 석탄폐지·원전증설 반영 시: 원전은 출력 조절이 어려워 최소 순부하를 원전 증설분({f1(SP['nuc'] * SU['nuc_cf'])}GW)만큼 높여 {f1(kp['med'] + SP['nuc'] * SU['nuc_cf'])}GW 적용")
     nb = E["nb"]; nls = [x[0] for x in nb]; sm = [x[1] for x in nb]
     _dd = E["nbavg"] - E["smp"]
     T["s7_msg"] = (f"{tg}년 순부하 {f2(E['ap'])}GW → 비슷한 40개 시간 SMP 평균 <span class=\"em\">{f1(E['nbavg'])}원</span>"
@@ -492,8 +500,10 @@ def mini_parts(html):
                        for x in rule[0].split(",") if x.strip())
         out.append(sel + "{" + rule[1] + "}")
     slides = cut("<!--MS-->", "<!--/MS-->").replace('<section class="slide">', '<section class="slide" data-ms>').replace('<section class="slide appx"', '<section data-ms class="slide appx"')
-    slides = slides.replace('<span class="pno">요약</span><span class="pt">결론과 계산 순서</span>',
-                            '<span class="pno">참고</span><span class="pt">태양광 확대 시 SMP 전망<small>결론과 계산 순서</small></span>', 1)
+    slides = slides.replace('<span class="pno">요약</span><span class="pt">계산 순서</span>',
+                            '<span class="pno">참고</span><span class="pt">태양광 확대 시 SMP 전망 ① 계산 순서</span>', 1)
+    slides = slides.replace('<span class="pno">요약</span><span class="pt">결론</span>',
+                            '<span class="pno">참고</span><span class="pt">태양광 확대 시 SMP 전망 ② 결론</span>', 1)
     js = "{" + cut("/*MJS*/", "/*/MJS*/") + "}"
     return "\n".join(out), slides, js
 
