@@ -389,7 +389,7 @@ def build_mini(sc, updated, end):
     def cell(c):
         ln = lambda lab, r, cls: (f'<span class="ln {cls}"><i>{lab}</i><b>{f1(r["all"])}</b>'
                                   f'<em class="{"up" if r["all"] > act else "dn"}">{sg(r["all"] - act)}</em></span>')
-        return f'<td class="mx">{ln("현행", P[c][tg], "")}{ln("석탄폐지·<br>원전증설 반영 시", P[c + "_s"][tg], "s2")}</td>'
+        return f'<td class="mx">{ln("현행", P[c][tg], "")}{ln("석탄폐지·<br>원전증설<br>반영 시", P[c + "_s"][tg], "s2")}</td>'
     T["s1_tbl"] = ('<colgroup><col style="width:64px"><col style="width:168px"><col><col></colgroup>'
                    '<thead><tr><th class="cx" colspan="2" rowspan="2">시나리오</th><th class="grp" colspan="2">전력수요 증가</th></tr><tr>'
                    f'<th>추세<span class="s">수요 매년 +{sc["dg"]["t"]["raw"] * 100:.2f}%</span></th>'
