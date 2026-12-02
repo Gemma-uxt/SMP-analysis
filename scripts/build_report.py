@@ -495,7 +495,7 @@ def build_mini(sc, updated, end):
                     f"<tbody>{rows_}</tbody>")
     dd = [P[c.replace("_t", "_p")][tg]["all"] - P[c][tg]["all"] for c in ("lin_t", "cg_t", "lin_t_s", "cg_t_s")]
     curs = [P[c + sv][tg]["curH"] for c in NM for sv in ("", "_s")]
-    T["s10_msg"] = "연평균 SMP는 크게 안 떨어지지만, <span class=\"em\">낮 가격은 내려가고 저녁에 몰려</span> 유연한 운전이 중요해짐"
+    T["s10_msg"] = "연평균 SMP는 크게 안 떨어지지만, <span class=\"em\">저녁과 낮의 가격차가 커져</span> 유연한 운전이 중요해짐"
     T["s10_pts"] = (
         f'<div class="ip"><span class="n">1</span><div><div class="tt">연평균 SMP는 크게 안 떨어짐</div><ul class="d">'
         f'<li>{tg}년 {f1(min(v))}~{f1(max(v))}원 (현재 {f1(act)}원), 석탄폐지·원전증설 반영 시 {f1(min(vs))}~{f1(max(vs))}원</li>'
