@@ -1119,6 +1119,9 @@ def main():
         shutil.copyfile(DOCS / f"{latest['m']}.html", DOCS / "report.html")
     if latest and latest["m"] in MINI_HTML:
         (DOCS / "solar-scenario.html").write_text(MINI_HTML[latest["m"]], encoding="utf-8")
+    if latest:  # 메일로 보낼 '파일 하나짜리' 버전(docs/download/)
+        import make_standalone
+        make_standalone.main([latest["m"]])
         print("report.html ←", latest["m"])
 
 
