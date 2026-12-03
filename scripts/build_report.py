@@ -766,7 +766,7 @@ def build(m, today):
              ms=dict(cur=merit_summary(m), prev=merit_summary(pm)),
              bins=dict(cur=cur["bins"], prev=prv["bins"], ly=lyr["bins"]), fuel=dict(cur=cur["fuel"], prev=prv["fuel"], ly=lyr["fuel"]),
              peak=dict(cur=cur["peak"], ly=lyr["peak"], curD=cur["peakD"]), daily=daily, monthStart=a, scen=sc)
-    T["mini_css"] = T["mini_slides"] = T["mini_js"] = ""  # 태양광 SMP 전망은 별도 문서(solar-scenario.html)로만 냄
+    T["mini_css"], T["mini_slides"], T["mini_js"] = mini_parts(build_mini(sc, T["updated"], per.split("~")[1]))
     def render(mini):
         T2 = dict(T, mini="1" if mini else "0",
                   doc_title="태양광 확대 시 SMP 전망" if mini else f"{lab['cur']} 전력시장 검토 결과")
