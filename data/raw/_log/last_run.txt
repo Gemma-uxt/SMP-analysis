@@ -1,6 +1,7 @@
-2026-12-20 04:56 KST
-[fuel] 호출 1회, 총 29122줄
+2026-12-21 05:24 KST
+[fuel] 실패: URLError: <urlopen error timed out>
 [smp] 빠진 날짜 1일
-[smp] 저장 1일, 호출 1회, 남은 날짜 0일
-[gen] page 1: 20261216171500 ~ 20261220043000
-[gen] 호출 1회, 5일 갱신
+[smp] 20261220 실패, 중단: URLError: <urlopen error timed out>
+[smp] 저장 0일, 호출 0회, 남은 날짜 1일
+[gen] 중단: URLError: <urlopen error timed out>
+[gen] 호출 0회, 0일 갱신
