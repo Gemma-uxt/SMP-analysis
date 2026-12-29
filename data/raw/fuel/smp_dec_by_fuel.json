@@ -29151,5 +29151,9 @@
 {"fuelType": "등유", "areaNm": "제주", "cnt": "1", "tradeDay": "20261228"},
 {"fuelType": "LNG", "areaNm": "육지", "cnt": "9", "tradeDay": "20261229"},
 {"fuelType": "유연탄", "areaNm": "육지", "cnt": "15", "tradeDay": "20261229"},
-{"fuelType": "기타", "areaNm": "제주", "cnt": "24", "tradeDay": "20261229"}
+{"fuelType": "기타", "areaNm": "제주", "cnt": "24", "tradeDay": "20261229"},
+{"fuelType": "LNG", "areaNm": "육지", "cnt": "12", "tradeDay": "20261230"},
+{"fuelType": "유연탄", "areaNm": "육지", "cnt": "12", "tradeDay": "20261230"},
+{"fuelType": "LNG", "areaNm": "제주", "cnt": "5", "tradeDay": "20261230"},
+{"fuelType": "기타", "areaNm": "제주", "cnt": "19", "tradeDay": "20261230"}
 ]
